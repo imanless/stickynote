@@ -36,10 +36,8 @@ private struct OpenNote {
 
     var drawing: String {
         let drawing = NSMutableString(string: textView.string)
-        let string = textView.attributedString()
-        for location in RichText.checkboxLocations(in: string) {
-            let symbol = string.checkbox(at: location)?.isChecked == true ? "✓" : "○"
-            drawing.replaceCharacters(in: NSRange(location: location, length: 1), with: symbol)
+        for (location, isChecked) in RichText.checkboxes(in: textView.attributedString()) {
+            drawing.replaceCharacters(in: NSRange(location: location, length: 1), with: isChecked ? "✓" : "○")
         }
         let selection = textView.selectedRange()
         if selection.length > 0 {
@@ -230,7 +228,7 @@ struct ChecklistTests {
     @Test func menuItemsShowTheStateOfTheSelectedLines() throws {
         let note = try OpenNote("Shop|\n✓milk")
         let checklist = ChecklistMenu.checklistItem(target: note.controller)
-        let checked = ChecklistMenu.checkedItem(target: note.controller)
+        let checked = ChecklistMenu.checkedItem()
 
         _ = note.controller.validateMenuItem(checklist)
         #expect(checklist.state == .off)
@@ -293,7 +291,7 @@ struct ChecklistTests {
         note.press(#selector(Commands.deleteToBeginningOfParagraph(_:)))
         note.press(#selector(Commands.yank(_:)))
         #expect(!note.model.note.text.contains("\u{FFFC}"))
-        #expect(RichText.checkboxLocations(in: note.textView.attributedString()).count == 1)
+        #expect(RichText.checkboxes(in: note.textView.attributedString()).count == 1)
     }
 
     @Test func formattingSkipsCheckboxes() throws {

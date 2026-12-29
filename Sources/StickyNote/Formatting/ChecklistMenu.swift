@@ -8,11 +8,11 @@ enum ChecklistMenu {
     }
 
     /// Becomes "Mark as Unchecked" when the selected items are checked.
-    static func checkedItem(target: AnyObject? = nil) -> NSMenuItem {
-        item("Mark as Checked", action: #selector(NoteWindowController.toggleChecked(_:)), key: "u", target: target)
+    static func checkedItem() -> NSMenuItem {
+        item("Mark as Checked", action: #selector(NoteWindowController.toggleChecked(_:)), key: "u")
     }
 
-    private static func item(_ title: String, action: Selector, key: String, target: AnyObject?) -> NSMenuItem {
+    private static func item(_ title: String, action: Selector, key: String, target: AnyObject? = nil) -> NSMenuItem {
         let item = NSMenuItem(title: title, action: action, keyEquivalent: key)
         item.keyEquivalentModifierMask = [.command, .shift]
         item.target = target

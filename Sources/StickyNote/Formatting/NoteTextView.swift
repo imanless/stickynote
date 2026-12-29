@@ -57,7 +57,7 @@ final class NoteTextView: NSTextView {
     /// Other apps can't show checkboxes, so they get them as text.
     private func writeForOtherApps(to pboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
         let selection = selectedText
-        guard !RichText.checkboxLocations(in: selection).isEmpty else {
+        guard !RichText.checkboxes(in: selection).isEmpty else {
             return super.writeSelection(to: pboard, types: types)
         }
         let text = RichText.spellingOutCheckboxes(in: selection)

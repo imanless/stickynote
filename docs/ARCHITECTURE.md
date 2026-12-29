@@ -37,10 +37,8 @@ scripts/                 Build, packaging and release helpers
   that text and follows the note's font for the rest, so changing the font in Settings or in a
   note's palette simply redraws the note. `NoteTextView` also copies text in this form, so
   pasting it into another note keeps its fonts.
-- **`Checkbox`** is the circle in front of a checklist item. In the text view it is a character at
-  the start of the line, which `RichText` adds when a note is shown and takes out again when it is
-  saved, so a note's stored text never contains it. `NoteTextView` keeps the insertion point to
-  the right of it, and removes it if it ends up in the middle of a line.
+- **`Checkbox`** is the circle in front of a checklist item. It is a character in the text view that
+  `RichText` adds when a note is shown and removes when it is saved.
 - **`AppSettings`** holds preferences. `NotesController` reads them when creating a note, and
   is told when the font changes so it can redraw open notes.
 - **`AppUpdater`** wraps Sparkle. It reads the update feed published with each release (see

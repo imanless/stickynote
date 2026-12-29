@@ -112,8 +112,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         ])
         window.makeFirstResponder(textView)
 
-        // Text views don't report changes made by undoing or redoing, so without this they wouldn't
-        // be saved.
+        // Text views don't report undo and redo, so these wouldn't be saved.
         if let undoManager = textView.undoManager {
             for name in [Notification.Name.NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
                 NotificationCenter.default.addObserver(

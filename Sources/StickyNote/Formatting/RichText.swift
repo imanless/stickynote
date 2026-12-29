@@ -112,14 +112,14 @@ struct RichText: Sendable {
         for run in StyleRun.normalized(styles, textLength: result.length) {
             update(result, in: NSRange(location: run.location, length: run.length)) { $0.styles.insert(run.style) }
         }
-        // Last item first, so that the locations of the others stay right.
+        // Last first, so the other locations stay right.
         for item in ChecklistItem.normalized(checklist, text: text).reversed() {
             result.insert(checkbox(isChecked: item.isChecked), at: item.location)
         }
         return result
     }
 
-    /// Takes the checkboxes out of `string`, leaving the note's own text and the lines they were on.
+    /// Splits `string` into the note's own text and its checklist items.
     static func separatingChecklist(
         from string: NSAttributedString
     ) -> (text: NSAttributedString, checklist: [ChecklistItem]) {
@@ -127,7 +127,7 @@ struct RichText: Sendable {
         var checklist: [ChecklistItem] = []
         for location in checkboxLocations(in: string) {
             guard let checkbox = string.checkbox(at: location) else { continue }
-            // Each checkbox before this one has already been taken out.
+            // The checkboxes before it are already gone.
             let lineStart = location - checklist.count
             text.deleteCharacters(in: NSRange(location: lineStart, length: 1))
             checklist.append(ChecklistItem(location: lineStart, isChecked: checkbox.isChecked))
@@ -162,7 +162,7 @@ struct RichText: Sendable {
         return locations
     }
 
-    /// A checkbox to put at the start of a line. Text typed after it gets `format`.
+    /// Text typed after the checkbox gets `format`.
     func checkbox(isChecked: Bool, format: Format = Format()) -> NSAttributedString {
         let result = NSMutableAttributedString(attachment: NSTextAttachment())
         result.setAttributes(
@@ -179,18 +179,16 @@ struct RichText: Sendable {
         return attributes
     }
 
-    /// The format of a checkbox in front of text with `format`. Lines aren't drawn through it.
+    /// Without underline and strikethrough, which would run through the checkbox.
     private static func checkboxFormat(nextTo format: Format) -> Format {
         var format = format
         format.styles.subtract([.underline, .strikethrough])
         return format
     }
 
-    /// Makes lines that start with a checkbox look like checklist items, and other lines like plain
-    /// text. Call it once an edit is complete: changing attributes during an edit makes the text
-    /// view lose track of the insertion point.
+    /// Gives each line the look of an item or of plain text. Not during an edit: that moves the insertion point.
     func formatLines(_ string: NSMutableAttributedString) {
-        // Skips notes without a checklist, unless text still looks like the item it was part of.
+        // Skips notes without a checklist, to keep typing fast.
         var hasItemLook = false
         string.enumerateAttributes(in: NSRange(location: 0, length: string.length)) { attributes, _, stop in
             hasItemLook =
@@ -272,8 +270,7 @@ struct RichText: Sendable {
 }
 
 extension NSMutableAttributedString {
-    /// Sets an attribute, or, for `nil`, removes it, unless all of `range` is that way already: a
-    /// text view lays out its text again after any change, even one without an effect.
+    /// Skips ranges that already have the value, because any change makes a text view lay out again.
     fileprivate func setAttribute(_ name: NSAttributedString.Key, to value: NSObject?, in range: NSRange) {
         var effectiveRange = NSRange()
         let current =

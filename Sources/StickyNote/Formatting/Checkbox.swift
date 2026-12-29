@@ -1,11 +1,6 @@
 import AppKit
 
-/// The checkbox in front of a checklist item, drawn with Apple's symbols that match the ones in
-/// the Notes app.
-///
-/// In a note's text view it is a character of its own, so the text system lays it out and undoes
-/// changes to it like any other. A checkbox never changes: checking an item replaces it, so that
-/// undoing can bring the old one back. Saved notes have `ChecklistItem`s instead.
+/// A checklist item's checkbox: a character in the text view that isn't part of the saved text.
 final class Checkbox: NSTextAttachment {
     let isChecked: Bool
     /// The font of the item's text, which the checkbox is sized to match.
@@ -17,7 +12,7 @@ final class Checkbox: NSTextAttachment {
         super.init(data: nil, ofType: nil)
 
         let symbol = Self.symbol(isChecked: isChecked, pointSize: font.pointSize)
-        // The same space on both sides, so that it also fits text that runs from right to left.
+        // Even margins also suit right-to-left text.
         let margin = (font.pointSize * 0.2).rounded()
         let size = NSSize(width: symbol.size.width + 2 * margin, height: symbol.size.height)
         image = NSImage(size: size, flipped: false) { _ in
@@ -47,12 +42,12 @@ final class Checkbox: NSTextAttachment {
 }
 
 extension NSAttributedString {
-    /// The characters, without the copy of all of them that `string` makes for a text view's text.
+    /// Unlike `string`, doesn't copy a text view's whole text.
     private var text: NSString {
         (self as? NSMutableAttributedString)?.mutableString ?? string as NSString
     }
 
-    /// The checkbox at `index`, if that is what's there.
+    /// The checkbox at `index`, if any.
     func checkbox(at index: Int) -> Checkbox? {
         guard index < length, let checkbox = attribute(.attachment, at: index, effectiveRange: nil) as? Checkbox,
             // Text typed right after a checkbox can briefly share its attributes.

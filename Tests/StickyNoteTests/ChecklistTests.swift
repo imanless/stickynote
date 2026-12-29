@@ -4,8 +4,7 @@ import Testing
 
 @testable import StickyNote
 
-/// An open note, written as a drawing: "○" and "✓" are checkboxes, and "|" is the insertion point,
-/// or, used twice, the start and end of the selection.
+/// An open note, drawn as text: ○ and ✓ are checkboxes, | marks the insertion point or selection.
 @MainActor
 private struct OpenNote {
     let model: NoteModel
@@ -80,12 +79,12 @@ private struct OpenNote {
     /// Clicks the middle of the character at `location`.
     func click(at location: Int) throws {
         let event = try mouseEvent(.leftMouseDown, at: location)
-        // Required, because a click that misses would wait for the mouse button to be released.
+        // A click that misses would wait for the mouse button forever.
         try #require(textView.acceptsFirstMouse(for: event))
         textView.mouseDown(with: event)
     }
 
-    /// Ends the current undo step, as happens after each key press or click in the app.
+    /// Ends the current undo step, as the app does after each event.
     func endUndoStep() {
         RunLoop.main.run(until: Date())
     }

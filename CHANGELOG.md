@@ -6,6 +6,12 @@ All notable changes to StickyNote are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-29
+
+### Changed
+
+- Updates are now installed with Sparkle 2.10.1, which has small fixes.
+
 ## [0.8.0] - 2026-12-29
 
 ### Added
@@ -82,7 +88,8 @@ All notable changes to StickyNote are listed here. The format follows
 - Six note colors.
 - Notes save automatically and reopen where you left them.
 
-[Unreleased]: https://github.com/imanless/stickynote/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/imanless/stickynote/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/imanless/stickynote/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/imanless/stickynote/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/imanless/stickynote/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/imanless/stickynote/compare/v0.5.1...v0.6.0

@@ -125,12 +125,11 @@ struct RichText: Sendable {
     ) -> (text: NSAttributedString, checklist: [ChecklistItem]) {
         let text = NSMutableAttributedString(attributedString: string)
         var checklist: [ChecklistItem] = []
-        for location in checkboxLocations(in: string) {
-            guard let checkbox = string.checkbox(at: location) else { continue }
+        for (location, isChecked) in checkboxes(in: string) {
             // The checkboxes before it are already gone.
             let lineStart = location - checklist.count
             text.deleteCharacters(in: NSRange(location: lineStart, length: 1))
-            checklist.append(ChecklistItem(location: lineStart, isChecked: checkbox.isChecked))
+            checklist.append(ChecklistItem(location: lineStart, isChecked: isChecked))
         }
         return (text, checklist)
     }
@@ -138,13 +137,12 @@ struct RichText: Sendable {
     /// Writes the checkboxes in `string` as text, for apps that can't show them.
     static func spellingOutCheckboxes(in string: NSAttributedString) -> NSAttributedString {
         let result = NSMutableAttributedString(attributedString: string)
-        for location in checkboxLocations(in: string).reversed() {
-            guard let checkbox = string.checkbox(at: location) else { continue }
+        for (location, isChecked) in checkboxes(in: string).reversed() {
             var attributes = string.attributes(at: location, effectiveRange: nil)
             attributes[.attachment] = nil
             result.replaceCharacters(
                 in: NSRange(location: location, length: 1),
-                with: NSAttributedString(string: checkbox.isChecked ? "- [x] " : "- [ ] ", attributes: attributes)
+                with: NSAttributedString(string: isChecked ? "- [x] " : "- [ ] ", attributes: attributes)
             )
         }
         // The indent only fits the checkboxes.
@@ -152,14 +150,14 @@ struct RichText: Sendable {
         return result
     }
 
-    static func checkboxLocations(in string: NSAttributedString) -> [Int] {
-        var locations: [Int] = []
-        string.enumerateAttribute(.attachment, in: NSRange(location: 0, length: string.length)) { value, range, _ in
-            if value is Checkbox, string.checkbox(at: range.location) != nil {
-                locations.append(range.location)
+    static func checkboxes(in string: NSAttributedString) -> [(location: Int, isChecked: Bool)] {
+        var checkboxes: [(location: Int, isChecked: Bool)] = []
+        string.enumerateAttribute(.attachment, in: NSRange(location: 0, length: string.length)) { _, range, _ in
+            if let checkbox = string.checkbox(at: range.location) {
+                checkboxes.append((range.location, checkbox.isChecked))
             }
         }
-        return locations
+        return checkboxes
     }
 
     /// Text typed after the checkbox gets `format`.

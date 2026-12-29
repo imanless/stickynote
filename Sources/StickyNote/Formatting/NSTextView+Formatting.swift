@@ -77,13 +77,13 @@ extension NSTextView {
 
     /// Selected ranges that contain text, ignoring a plain insertion point and checkboxes.
     private var selectedTextRanges: [NSRange] {
-        let checkboxes = textStorage.map(RichText.checkboxLocations(in:)) ?? []
+        let checkboxes = textStorage.map(RichText.checkboxes(in:)) ?? []
         return selectedRanges.map(\.rangeValue).flatMap { range in
             var ranges: [NSRange] = []
             var start = range.lowerBound
-            for checkbox in checkboxes where range.contains(checkbox) {
-                ranges.append(NSRange(start..<checkbox))
-                start = checkbox + 1
+            for (location, _) in checkboxes where range.contains(location) {
+                ranges.append(NSRange(start..<location))
+                start = location + 1
             }
             return ranges + [NSRange(start..<range.upperBound)]
         }

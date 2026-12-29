@@ -131,7 +131,7 @@ extension NoteTextView {
             contentsEnd: &contentsEnd,
             for: NSRange(location: line, length: 0)
         )
-        return contentsEnd <= line + (hasCheckbox(at: line) ? 1 : 0)
+        return contentsEnd == line + 1
     }
 
     func lineStart(at location: Int) -> Int {
@@ -143,7 +143,7 @@ extension NoteTextView {
         var starts = [lineStart(at: range.location)]
         while let last = starts.last {
             let next = text.paragraphRange(for: NSRange(location: last, length: 0)).upperBound
-            guard next > last, next < end else { break }
+            guard next < end else { break }
             starts.append(next)
         }
         return starts

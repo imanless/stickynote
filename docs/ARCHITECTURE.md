@@ -6,17 +6,19 @@ StickyNote is a Swift package with two modules. Its one dependency is
 ```
 Sources/
   StickyNoteCore/        Model and storage. Foundation only, no UI, fully unit tested.
-    Notes/               Note, NoteColor, FontOverride, NoteFrame, TextStyle, StyleRun, FontRun
+    Notes/               Note, NoteColor, FontOverride, NoteFrame, TextStyle, StyleRun, FontRun,
+                         ChecklistItem
     Storage/             NoteStore: reads and writes notes.json
     Settings/            FontSettings, NewNoteDefaults, and the KeyValueStore they are saved to
   StickyNote/            The macOS app (AppKit, with SwiftUI for small views)
     App/                 Entry point, app delegate, menu bar, updater
     Notes/               One window per note, the controller that owns them all, Add to Notes
-    Formatting/          Rich text: styles and fonts of words, the note text view, Font and Size menus
+    Formatting/          Rich text: styles and fonts of words, checklists, the note text view, and
+                         the Font, Size and Checklist menus
     Settings/            Settings window and app-wide preferences
 Tests/
   StickyNoteCoreTests/   Model and storage tests
-  StickyNoteTests/       Rich text tests, run against real text views
+  StickyNoteTests/       Rich text and checklist tests, run against real text views
 Support/                 Info.plist and app icon
 scripts/                 Build, packaging and release helpers
 ```
@@ -35,6 +37,10 @@ scripts/                 Build, packaging and release helpers
   that text and follows the note's font for the rest, so changing the font in Settings or in a
   note's palette simply redraws the note. `NoteTextView` also copies text in this form, so
   pasting it into another note keeps its fonts.
+- **`Checkbox`** is the circle in front of a checklist item. In the text view it is a character at
+  the start of the line, which `RichText` adds when a note is shown and takes out again when it is
+  saved, so a note's stored text never contains it. `NoteTextView` keeps the insertion point to
+  the right of it, and removes it if it ends up in the middle of a line.
 - **`AppSettings`** holds preferences. `NotesController` reads them when creating a note, and
   is told when the font changes so it can redraw open notes.
 - **`AppUpdater`** wraps Sparkle. It reads the update feed published with each release (see
@@ -53,6 +59,7 @@ Notes are stored as readable JSON in `~/Library/Application Support/StickyNote/n
       "text" : "Shopping list\nmilk",
       "styles" : [{ "style" : "bold", "location" : 0, "length" : 13 }],
       "fontRuns" : [{ "font" : { "size" : 24 }, "location" : 0, "length" : 13 }],
+      "checklist" : [{ "location" : 14, "isChecked" : true }],
       "color" : "yellow",
       "font" : { "size" : 18 },
       "isPinned" : true,

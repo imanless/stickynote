@@ -11,6 +11,8 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
     public var styles: [StyleRun]
     /// Fonts and sizes chosen for ranges of `text`, on top of the note's `font`.
     public var fontRuns: [FontRun]
+    /// The lines of `text` that are checklist items.
+    public var checklist: [ChecklistItem]
     public var color: NoteColor
     /// The note's own font choices, on top of the app-wide default.
     public var font: FontOverride
@@ -25,6 +27,7 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
         text: String = "",
         styles: [StyleRun] = [],
         fontRuns: [FontRun] = [],
+        checklist: [ChecklistItem] = [],
         color: NoteColor = .yellow,
         font: FontOverride = FontOverride(),
         frame: NoteFrame,
@@ -36,6 +39,7 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
         self.text = text
         self.styles = styles
         self.fontRuns = fontRuns
+        self.checklist = checklist
         self.color = color
         self.font = font
         self.frame = frame
@@ -55,6 +59,9 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
             .compactMap(\.value) ?? []
         fontRuns =
             try container.decodeIfPresent([SkippingInvalid<FontRun>].self, forKey: .fontRuns)?
+            .compactMap(\.value) ?? []
+        checklist =
+            try container.decodeIfPresent([SkippingInvalid<ChecklistItem>].self, forKey: .checklist)?
             .compactMap(\.value) ?? []
         color = try container.decode(NoteColor.self, forKey: .color)
         // Missing in notes saved before per-note fonts; an unreadable value falls back to the

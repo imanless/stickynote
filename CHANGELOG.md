@@ -6,6 +6,19 @@ All notable changes to StickyNote are listed here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Checklists. Click the checklist button in a note's title bar, or press ⇧⌘L, to turn the selected
+  lines into a checklist, then click a circle to check off an item. Return adds the next item, and
+  Return in an empty item ends the checklist.
+- Checklists copied from one note to another stay checklists. Other apps get them as text, with
+  "- [ ]" or "- [x]" in front of each item.
+
+### Fixed
+
+- Changes made with Undo and Redo are now saved. Before, quitting right after bringing back
+  deleted text with ⌘Z lost that text.
+
 ## [0.7.0] - 2026-10-21
 
 ### Added

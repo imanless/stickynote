@@ -90,6 +90,9 @@ enum MainMenu {
             menu.addItem(style.menuItem())
         }
         menu.addItem(.separator())
+        menu.addItem(ChecklistMenu.checklistItem())
+        menu.addItem(ChecklistMenu.checkedItem())
+        menu.addItem(.separator())
         menu.addItem(FontMenus.fontItem())
         menu.addItem(FontMenus.sizeItem())
         return menu

@@ -111,6 +111,19 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
             scrollView.bottomAnchor.constraint(equalTo: contentView.bottomAnchor),
         ])
         window.makeFirstResponder(textView)
+
+        // Text views don't report changes made by undoing or redoing, so without this they wouldn't
+        // be saved.
+        if let undoManager = textView.undoManager {
+            for name in [Notification.Name.NSUndoManagerDidUndoChange, .NSUndoManagerDidRedoChange] {
+                NotificationCenter.default.addObserver(
+                    textView,
+                    selector: #selector(NSTextView.didChangeText),
+                    name: name,
+                    object: undoManager
+                )
+            }
+        }
     }
 
     /// Fills the text view from the note, drawn in the current `font`.
@@ -119,8 +132,14 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         let formatting = textView.formatting
         let selection = textView.selectedRanges
         textStorage.setAttributedString(
-            formatting.attributedString(text: model.text, styles: model.styles, fontRuns: model.fontRuns)
+            formatting.attributedString(
+                text: model.text,
+                styles: model.styles,
+                fontRuns: model.fontRuns,
+                checklist: model.checklist
+            )
         )
+        formatting.formatLines(textStorage)
         textView.selectedRanges = selection  // Same text, so the old selection still fits.
         if textStorage.length == 0 {
             textView.typingAttributes = formatting.baseAttributes
@@ -131,9 +150,12 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
 
     private func installTitlebarControls(in window: NSWindow) {
         let controls = NSHostingView(
-            rootView: NoteTitlebarControls(model: model, settings: settings) { [weak self] in
-                self?.addToNotes(nil)
-            }
+            rootView: NoteTitlebarControls(
+                model: model,
+                settings: settings,
+                toggleChecklist: { [weak self] in self?.toggleChecklist(nil) },
+                addToNotes: { [weak self] in self?.addToNotes(nil) }
+            )
         )
         controls.frame.size = controls.fittingSize
         let accessory = NSTitlebarAccessoryViewController()
@@ -220,6 +242,14 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         textView.changeFont(using: textView.formatting, actionName: "Text Size") { $0.size = size }
     }
 
+    @objc func toggleChecklist(_ sender: Any?) {
+        textView.toggleChecklist()
+    }
+
+    @objc func toggleChecked(_ sender: Any?) {
+        textView.toggleChecked()
+    }
+
     /// Shows Notes' panel for saving a copy of this note in the Notes app.
     @objc func addToNotes(_ sender: Any?) {
         guard !model.note.isBlank, let service = AppleNotes.makeService() else {
@@ -231,7 +261,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         // when the note is near an edge.
         // Formatted text goes in the panel's text field. Other kinds of items, such as RTF data,
         // would be shown as an attachment instead.
-        service.perform(withItems: [textView.attributedString()])
+        service.perform(withItems: [RichText.spellingOutCheckboxes(in: textView.attributedString())])
     }
 
     @objc func makeTextBigger(_ sender: Any?) {
@@ -263,6 +293,12 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(toggleTextStyle(_:)):
             guard let style = menuItem.representedObject as? TextStyle else { return false }
             menuItem.state = textView.selectionHas(style) ? .on : .off
+        case #selector(toggleChecklist(_:)):
+            menuItem.state = textView.checklistState
+        case #selector(toggleChecked(_:)):
+            let areChecked = textView.areSelectedItemsChecked
+            menuItem.title = areChecked == true ? "Mark as Unchecked" : "Mark as Checked"
+            return areChecked != nil
         case #selector(changeTextFont(_:)):
             let families = textView.selectedFonts.map(\.family)
             menuItem.state = Self.state(of: menuItem.representedObject as? String, in: families)
@@ -284,8 +320,13 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     // MARK: - NSTextViewDelegate
 
     func textDidChange(_ notification: Notification) {
-        let text = textView.attributedString()
-        model.setContent(text: text.string, styles: RichText.styleRuns(of: text), fontRuns: RichText.fontRuns(of: text))
+        let (text, checklist) = RichText.separatingChecklist(from: textView.attributedString())
+        model.setContent(
+            text: text.string,
+            styles: RichText.styleRuns(of: text),
+            fontRuns: RichText.fontRuns(of: text),
+            checklist: checklist
+        )
     }
 
     /// Adds the note's own formatting choices to the right-click menu, in place of the standard
@@ -306,7 +347,10 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         // Target this note directly: right-clicking a note doesn't make it the frontmost window.
         let items =
             TextStyle.allCases.map { $0.menuItem(target: self) }
-            + [FontMenus.fontItem(target: self), FontMenus.sizeItem(target: self)]
+            + [
+                FontMenus.fontItem(target: self), FontMenus.sizeItem(target: self),
+                ChecklistMenu.checklistItem(target: self),
+            ]
         for (offset, item) in items.enumerated() {
             menu.insertItem(item, at: insertionIndex + offset)
         }

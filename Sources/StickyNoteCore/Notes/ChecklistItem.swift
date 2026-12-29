@@ -1,10 +1,8 @@
 import Foundation
 
-/// A line of a note's text that is a checklist item.
-///
-/// `location` is where the line starts, in UTF-16 code units like `StyleRun`'s. The checkbox isn't
-/// part of the text, so an empty item on the last line is located at the end of the text.
+/// A line of a note's text that is a checklist item. The checkbox itself isn't in the text.
 public struct ChecklistItem: Codable, Equatable, Sendable {
+    /// Where the line starts, in UTF-16 code units like `StyleRun`'s.
     public var location: Int
     public var isChecked: Bool
 
@@ -13,9 +11,7 @@ public struct ChecklistItem: Codable, Equatable, Sendable {
         self.isChecked = isChecked
     }
 
-    /// Cleans up items so they are safe to apply to `text`: drops items that aren't at the start
-    /// of a line, and keeps the last one when a line has several. Sorted by location, so saved
-    /// files are stable.
+    /// Drops items that aren't at the start of a line, keeps the last of several, and sorts by location.
     public static func normalized(_ items: [ChecklistItem], text: String) -> [ChecklistItem] {
         let text = text as NSString
         var isCheckedByLocation: [Int: Bool] = [:]

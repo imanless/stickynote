@@ -1,11 +1,11 @@
 import AppKit
 import StickyNoteCore
 
-/// Checklist items are lines that start with a `Checkbox`. Lines are identified by where they start.
+/// Checklist editing. Lines are identified by where they start.
 extension NoteTextView {
     // MARK: - Commands
 
-    /// Whether the selected lines are checklist items; mixed when only some of them are.
+    /// Mixed when only some of the selected lines are checklist items.
     var checklistState: NSControl.StateValue {
         let lines = selectedLines
         let items = lines.filter(hasCheckbox)
@@ -13,14 +13,13 @@ extension NoteTextView {
         return items.count == lines.count ? .on : .mixed
     }
 
-    /// Whether all selected checklist items are checked, or `nil` if there are none.
+    /// `nil` when no checklist items are selected.
     var areSelectedItemsChecked: Bool? {
         let checkboxes = selectedLines.compactMap { textStorage?.checkbox(at: $0) }
         return checkboxes.isEmpty ? nil : checkboxes.allSatisfy(\.isChecked)
     }
 
-    /// Makes the selected lines checklist items, or plain text if all of them already are items.
-    /// Can be undone.
+    /// Turns the selected lines into checklist items, or back into plain text if all of them are.
     func toggleChecklist() {
         let lines = selectedLines
         let plainLines = lines.filter { !hasCheckbox(at: $0) }
@@ -32,7 +31,7 @@ extension NoteTextView {
         undoManager?.setActionName("Checklist")
     }
 
-    /// Checks off the selected items, or unchecks them if all of them are checked. Can be undone.
+    /// Checks the selected items, or unchecks them if all are checked.
     func toggleChecked() {
         guard let areChecked = areSelectedItemsChecked else { return }
         setChecked(!areChecked, at: selectedLines.filter(hasCheckbox))
@@ -66,12 +65,7 @@ extension NoteTextView {
         replace(locations.map { NSRange(location: $0, length: 1) }, with: NSAttributedString())
     }
 
-    /// Removes checkboxes that ended up in the middle of a line, for example because the line was
-    /// joined to the one above. Of several at the start of a line, the last one is kept, because it
-    /// came with the text that follows.
-    ///
-    /// Also removes what is left of a checkbox in text that lost its attributes, such as a line
-    /// deleted with ⌃K and put back with ⌃Y.
+    /// Removes checkboxes left in the middle of a line, such as after joining two lines or after ⌃K and ⌃Y.
     func removeStrayCheckboxes() {
         // Undoing and redoing restore text that was already cleaned up.
         guard undoManager?.isUndoing != true, undoManager?.isRedoing != true else { return }
@@ -79,6 +73,7 @@ extension NoteTextView {
         var remaining = NSRange(location: 0, length: text.length)
         while case let found = text.range(of: "\u{FFFC}", options: .literal, range: remaining), found.length > 0 {
             let location = found.location
+            // Of several in a row, the last one belongs to the text after it.
             if !hasCheckbox(at: location) || hasCheckbox(at: location + 1)
                 || (lineStart(at: location)..<location).contains(where: { !hasCheckbox(at: $0) })
             {
@@ -119,7 +114,7 @@ extension NoteTextView {
 
     // MARK: - Finding lines and checkboxes
 
-    /// The view's text, without the copy of all of it that `string` makes.
+    /// Unlike `string`, doesn't copy the whole text.
     private var text: NSString {
         textStorage?.mutableString ?? ""
     }

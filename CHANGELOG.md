@@ -6,18 +6,18 @@ All notable changes to StickyNote are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-29
+
 ### Added
 
-- Checklists. Click the checklist button in a note's title bar, or press ⇧⌘L, to turn the selected
-  lines into a checklist, then click a circle to check off an item. Return adds the next item, and
-  Return in an empty item ends the checklist.
-- Checklists copied from one note to another stay checklists. Other apps get them as text, with
-  "- [ ]" or "- [x]" in front of each item.
+- Checklists. Click the checklist button in a note's title bar or press ⇧⌘L, then click a circle to
+  check off an item.
+- Checklists copied to another note stay checklists. Other apps get them as text, such as "- [ ] milk".
 
 ### Fixed
 
-- Changes made with Undo and Redo are now saved. Before, quitting right after bringing back
-  deleted text with ⌘Z lost that text.
+- Changes made with Undo and Redo are now saved. Before, text brought back with ⌘Z was lost if you
+  quit right after.
 
 ## [0.7.0] - 2026-10-21
 
@@ -82,7 +82,8 @@ All notable changes to StickyNote are listed here. The format follows
 - Six note colors.
 - Notes save automatically and reopen where you left them.
 
-[Unreleased]: https://github.com/imanless/stickynote/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/imanless/stickynote/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/imanless/stickynote/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/imanless/stickynote/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/imanless/stickynote/compare/v0.5.1...v0.6.0
 [0.5.1]: https://github.com/imanless/stickynote/compare/v0.5.0...v0.5.1

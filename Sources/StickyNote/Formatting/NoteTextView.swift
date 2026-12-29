@@ -4,15 +4,10 @@ import StickyNoteCore
 /// A note's text view. Text copied from a note is also put on the pasteboard in the note's own
 /// format, so pasting it into a note keeps its checkboxes, chosen fonts, and synthesized bold and
 /// italics, which the rich text formats other apps read can't carry.
-///
-/// The checkbox of a checklist item is a character at the start of its line. The overrides here
-/// make it feel like part of the line's formatting instead: the insertion point stays to the right
-/// of it, and it isn't left behind in the middle of a line.
 final class NoteTextView: NSTextView {
     static let noteTextType = NSPasteboard.PasteboardType("io.github.imanless.StickyNote.text")
 
-    /// Commands that move by one character. At the start of a checklist item, moving back goes to
-    /// the line above.
+    /// From the start of an item, these go to the line above instead of stopping at the checkbox.
     private static let characterMoves: Set<Selector> = [
         #selector(moveLeft(_:)), #selector(moveLeftAndModifySelection(_:)),
         #selector(moveRight(_:)), #selector(moveRightAndModifySelection(_:)),
@@ -59,8 +54,7 @@ final class NoteTextView: NSTextView {
         return true
     }
 
-    /// Writes the selection the way text views do, but with checkboxes written as text, because
-    /// other apps can't show them.
+    /// Other apps can't show checkboxes, so they get them as text.
     private func writeForOtherApps(to pboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool {
         let selection = selectedText
         guard !RichText.checkboxLocations(in: selection).isEmpty else {
@@ -77,7 +71,7 @@ final class NoteTextView: NSTextView {
         let result = NSMutableAttributedString()
         for var range in selectedRanges.map(\.rangeValue) {
             guard let textStorage else { break }
-            // A selection starts after a line's checkbox. Copying the whole line, or more, includes it.
+            // Copying a whole line includes its checkbox, which the selection starts after.
             let lineBreak = textStorage.mutableString.rangeOfCharacter(from: .newlines, range: range)
             if lineBreak.length > 0, range.location > 0, hasCheckbox(at: range.location - 1) {
                 range = NSRange(location: range.location - 1, length: range.length + 1)
@@ -127,7 +121,7 @@ final class NoteTextView: NSTextView {
             shouldChangeText(in: range, replacementString: string.string)
         else { return false }
         textStorage.replaceCharacters(in: range, with: string)
-        // Before `didChangeText`, which may still remove a checkbox pasted into the middle of a line.
+        // Set first, because `didChangeText` may remove a pasted checkbox.
         setSelectedRange(NSRange(location: range.location + string.length, length: 0))
         didChangeText()
         return true
@@ -135,13 +129,14 @@ final class NoteTextView: NSTextView {
 
     // MARK: - Selecting
 
+    /// Keeps the insertion point to the right of a line's checkbox.
     override func setSelectedRanges(
         _ ranges: [NSValue],
         affinity: NSSelectionAffinity,
         stillSelecting stillSelectingFlag: Bool
     ) {
         let adjusted = ranges.map { rangeAfterCheckbox($0.rangeValue) }
-        // Only a lone range may be empty.
+        // AppKit allows an empty range only on its own.
         let selected = adjusted.filter { $0.length > 0 }
         super.setSelectedRanges(
             (selected.isEmpty ? Array(adjusted.prefix(1)) : selected).map { NSValue(range: $0) },
@@ -150,7 +145,7 @@ final class NoteTextView: NSTextView {
         )
     }
 
-    /// Moves the start of `range` to the right of the checkbox it's in front of, if any.
+    /// Moves the start of `range` past a checkbox.
     private func rangeAfterCheckbox(_ range: NSRange) -> NSRange {
         guard hasCheckbox(at: range.location) else { return range }
         if isMovingByCharacter, range.location > 0, selectedRange().location == range.location + 1 {
@@ -168,7 +163,7 @@ final class NoteTextView: NSTextView {
 
     // MARK: - Editing
 
-    /// Return starts a new checklist item, or, in an empty item, ends the checklist.
+    /// Starts a new item, or ends the checklist in an empty one.
     override func insertNewline(_ sender: Any?) {
         let selection = selectedRange()
         let line = lineStart(at: selection.location)
@@ -177,10 +172,10 @@ final class NoteTextView: NSTextView {
             return removeCheckboxes(at: [line])
         }
 
-        breakUndoCoalescing()  // So that undoing takes back the line and its checkbox together.
+        breakUndoCoalescing()  // Undoes the line and its checkbox together.
         super.insertNewline(sender)
         let newLine = lineStart(at: selectedRange().location)
-        // At the start of an item, all of its text moved to the new line, so its check does too.
+        // All of the item's text moved to the new line, so its check does too.
         let movesItem = selection == NSRange(location: line + 1, length: 0)
         if !hasCheckbox(at: newLine) {
             insertCheckboxes(at: [newLine], isChecked: movesItem && checkbox.isChecked)
@@ -190,12 +185,12 @@ final class NoteTextView: NSTextView {
         }
     }
 
-    /// At the start of a checklist item, deletes only the checkbox, like the Delete key does.
+    /// At the start of an item, deletes only the checkbox.
     override func deleteWordBackward(_ sender: Any?) {
         isAtStartOfItem ? deleteBackward(sender) : super.deleteWordBackward(sender)
     }
 
-    /// Deletes the text of a checklist item before its checkbox.
+    /// Deletes an item's text before its checkbox.
     override func deleteToBeginningOfLine(_ sender: Any?) {
         let selection = selectedRange()
         guard selection.length == 0, !isAtStartOfItem, hasCheckbox(at: lineStart(at: selection.location)) else {
@@ -211,8 +206,7 @@ final class NoteTextView: NSTextView {
     }
 
     override func shouldChangeText(inRanges affectedRanges: [NSValue], replacementStrings: [String]?) -> Bool {
-        // An edit that leaves a stray checkbox gets an undo step of its own, which then also covers
-        // removing the checkbox. Added to the step before, it would be undone separately.
+        // Its own undo step, so that undoing it also undoes the cleanup in `didChangeText`.
         let joinsItem = affectedRanges.contains { hasCheckbox(at: $0.rangeValue.upperBound) }
         let bringsCheckbox = replacementStrings?.contains { $0.contains("\u{FFFC}") } ?? false
         if joinsItem || bringsCheckbox {
@@ -239,19 +233,18 @@ final class NoteTextView: NSTextView {
         setChecked(!checkbox.isChecked, at: [location])
     }
 
-    /// Notes float over other apps, so checking off an item takes one click even while another app
-    /// is in use.
+    /// Lets one click check off an item while another app is in front.
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
         event.flatMap(checkboxLocation(for:)) != nil || super.acceptsFirstMouse(for: event)
     }
 
-    /// Shows a hand over a checkbox, because it can be clicked. Returns whether it did.
+    /// Returns whether the pointer is over a checkbox.
     private func showHandOverCheckbox(for event: NSEvent) -> Bool {
         if checkboxLocation(for: event) != nil {
             NSCursor.pointingHand.set()
             return true
         }
-        // When text scrolls under a pointer that isn't moving, a text view would leave the hand.
+        // Text views leave the hand when text scrolls under a still pointer.
         if NSCursor.current == .pointingHand {
             NSCursor.iBeam.set()
         }

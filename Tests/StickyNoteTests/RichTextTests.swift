@@ -70,6 +70,22 @@ struct RichTextTests {
         #expect(RichText.fontRuns(of: string) == fontRuns)
     }
 
+    @Test func checklistSurvivesARoundTrip() {
+        // The checkboxes take up space in the attributed string, but not in the note's own text.
+        let text = "👋 shop\nmilk\n"
+        let styles = [StyleRun(style: .bold, location: 8, length: 4)]
+        let fontRuns = [FontRun(font: FontOverride(size: 24), location: 8, length: 4)]
+        let checklist = [ChecklistItem(location: 8, isChecked: true), ChecklistItem(location: 13)]
+        let string = richText.attributedString(text: text, styles: styles, fontRuns: fontRuns, checklist: checklist)
+        #expect(string.length == text.utf16.count + 2)
+
+        let result = RichText.separatingChecklist(from: string)
+        #expect(result.text.string == text)
+        #expect(result.checklist == checklist)
+        #expect(RichText.styleRuns(of: result.text) == styles)
+        #expect(RichText.fontRuns(of: result.text) == fontRuns)
+    }
+
     @Test func textWithOnlyItsOwnSizeKeepsTheNotesFont() throws {
         let menlo = RichText(font: FontSettings(family: "Menlo", size: 14))
         let string = menlo.attributedString(

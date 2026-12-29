@@ -32,6 +32,7 @@ final class NoteStoreTests {
                     StyleRun(style: .strikethrough, location: 9, length: 8),
                 ],
                 fontRuns: [FontRun(font: FontOverride(family: "Menlo", size: 24), location: 0, length: 8)],
+                checklist: [ChecklistItem(location: 0), ChecklistItem(location: 9, isChecked: true)],
                 color: .pink,
                 font: FontOverride(family: "Menlo", size: 18),
                 frame: NoteFrame(x: 10, y: 20, width: 300, height: 250),

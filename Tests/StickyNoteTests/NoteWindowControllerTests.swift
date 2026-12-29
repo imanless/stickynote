@@ -56,6 +56,18 @@ struct NoteWindowControllerTests {
         #expect(model.note.fontRuns.isEmpty)
     }
 
+    @Test func undoneAndRedoneChangesAreSaved() throws {
+        textView.selectAll(nil)
+        textView.doCommand(by: #selector(NSStandardKeyBindingResponding.deleteBackward(_:)))
+        RunLoop.main.run(until: Date())  // Ends the undo step.
+        #expect(model.note.text.isEmpty)
+
+        textView.undoManager?.undo()
+        #expect(model.note.text == "Title body")
+        textView.undoManager?.redo()
+        #expect(model.note.text.isEmpty)
+    }
+
     @Test func addToNotesNeedsText() throws {
         let item = NSMenuItem(
             title: "Add to Notes…", action: #selector(NoteWindowController.addToNotes(_:)), keyEquivalent: "")

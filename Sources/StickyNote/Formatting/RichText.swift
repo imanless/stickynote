@@ -2,7 +2,7 @@ import AppKit
 import StickyNoteCore
 
 /// Draws a note's text in the note's font, and converts between attributed strings and a
-/// note's text plus `StyleRun`s and `FontRun`s.
+/// note's text plus `StyleRun`s, `FontRun`s and `ChecklistItem`s.
 ///
 /// Only the styles in `TextStyle` and fonts chosen in the app are kept. Other formatting, such as
 /// the fonts and colors of text pasted from other apps, is replaced by the note's own look, so a
@@ -21,6 +21,8 @@ struct RichText: Sendable {
     private static let syntheticObliqueness = 0.2
     /// Stroke width of synthesized bold (percent of the font size), for fonts without a bold face.
     private static let syntheticBoldStrokeWidth = -3.0
+    /// Checked-off items are dimmed, as in Apple's Notes app.
+    private static let checkedTextColor = NSColor.secondaryLabelColor
 
     /// The formatting of one stretch of text.
     struct Format: Equatable {
@@ -97,7 +99,12 @@ struct RichText: Sendable {
         return styles
     }
 
-    func attributedString(text: String, styles: [StyleRun], fontRuns: [FontRun] = []) -> NSAttributedString {
+    func attributedString(
+        text: String,
+        styles: [StyleRun],
+        fontRuns: [FontRun] = [],
+        checklist: [ChecklistItem] = []
+    ) -> NSAttributedString {
         let result = NSMutableAttributedString(string: text, attributes: baseAttributes)
         for run in FontRun.normalized(fontRuns, textLength: result.length) {
             update(result, in: NSRange(location: run.location, length: run.length)) { $0.font = run.font }
@@ -105,7 +112,125 @@ struct RichText: Sendable {
         for run in StyleRun.normalized(styles, textLength: result.length) {
             update(result, in: NSRange(location: run.location, length: run.length)) { $0.styles.insert(run.style) }
         }
+        // Last item first, so that the locations of the others stay right.
+        for item in ChecklistItem.normalized(checklist, text: text).reversed() {
+            result.insert(checkbox(isChecked: item.isChecked), at: item.location)
+        }
         return result
+    }
+
+    /// Takes the checkboxes out of `string`, leaving the note's own text and the lines they were on.
+    static func separatingChecklist(
+        from string: NSAttributedString
+    ) -> (text: NSAttributedString, checklist: [ChecklistItem]) {
+        let text = NSMutableAttributedString(attributedString: string)
+        var checklist: [ChecklistItem] = []
+        for location in checkboxLocations(in: string) {
+            guard let checkbox = string.checkbox(at: location) else { continue }
+            // Each checkbox before this one has already been taken out.
+            let lineStart = location - checklist.count
+            text.deleteCharacters(in: NSRange(location: lineStart, length: 1))
+            checklist.append(ChecklistItem(location: lineStart, isChecked: checkbox.isChecked))
+        }
+        return (text, checklist)
+    }
+
+    /// Writes the checkboxes in `string` as text, for apps that can't show them.
+    static func spellingOutCheckboxes(in string: NSAttributedString) -> NSAttributedString {
+        let result = NSMutableAttributedString(attributedString: string)
+        for location in checkboxLocations(in: string).reversed() {
+            guard let checkbox = string.checkbox(at: location) else { continue }
+            var attributes = string.attributes(at: location, effectiveRange: nil)
+            attributes[.attachment] = nil
+            result.replaceCharacters(
+                in: NSRange(location: location, length: 1),
+                with: NSAttributedString(string: checkbox.isChecked ? "- [x] " : "- [ ] ", attributes: attributes)
+            )
+        }
+        // The indent only fits the checkboxes.
+        result.removeAttribute(.paragraphStyle, range: NSRange(location: 0, length: result.length))
+        return result
+    }
+
+    static func checkboxLocations(in string: NSAttributedString) -> [Int] {
+        var locations: [Int] = []
+        string.enumerateAttribute(.attachment, in: NSRange(location: 0, length: string.length)) { value, range, _ in
+            if value is Checkbox, string.checkbox(at: range.location) != nil {
+                locations.append(range.location)
+            }
+        }
+        return locations
+    }
+
+    /// A checkbox to put at the start of a line. Text typed after it gets `format`.
+    func checkbox(isChecked: Bool, format: Format = Format()) -> NSAttributedString {
+        let result = NSMutableAttributedString(attachment: NSTextAttachment())
+        result.setAttributes(
+            checkboxAttributes(isChecked: isChecked, format: format),
+            range: NSRange(location: 0, length: result.length)
+        )
+        return result
+    }
+
+    private func checkboxAttributes(isChecked: Bool, format: Format) -> [NSAttributedString.Key: Any] {
+        let format = Self.checkboxFormat(nextTo: format)
+        var attributes = attributes(for: format)
+        attributes[.attachment] = Checkbox(isChecked: isChecked, font: format.font.applied(to: font).nsFont)
+        return attributes
+    }
+
+    /// The format of a checkbox in front of text with `format`. Lines aren't drawn through it.
+    private static func checkboxFormat(nextTo format: Format) -> Format {
+        var format = format
+        format.styles.subtract([.underline, .strikethrough])
+        return format
+    }
+
+    /// Makes lines that start with a checkbox look like checklist items, and other lines like plain
+    /// text. Call it once an edit is complete: changing attributes during an edit makes the text
+    /// view lose track of the insertion point.
+    func formatLines(_ string: NSMutableAttributedString) {
+        // Skips notes without a checklist, unless text still looks like the item it was part of.
+        var hasItemLook = false
+        string.enumerateAttributes(in: NSRange(location: 0, length: string.length)) { attributes, _, stop in
+            hasItemLook =
+                attributes[.attachment] is Checkbox || attributes[.paragraphStyle] != nil
+                || attributes[.foregroundColor] as? NSColor == Self.checkedTextColor
+            stop.pointee = ObjCBool(hasItemLook)
+        }
+        guard hasItemLook else { return }
+
+        string.beginEditing()
+        defer { string.endEditing() }
+        (string.string as NSString).enumerateSubstrings(
+            in: NSRange(location: 0, length: string.length),
+            options: [.byParagraphs, .substringNotRequired]
+        ) { _, content, line, _ in
+            guard let checkbox = string.checkbox(at: line.location) else {
+                string.setAttribute(.paragraphStyle, to: nil, in: line)
+                string.setAttribute(.foregroundColor, to: NSColor.textColor, in: line)
+                return
+            }
+
+            // The checkbox is sized to match the text after it.
+            if content.length > 1 {
+                let textFormat = Self.format(in: string.attributes(at: line.location + 1, effectiveRange: nil))
+                let format = Self.checkboxFormat(nextTo: textFormat)
+                if format != Self.format(in: string.attributes(at: line.location, effectiveRange: nil)) {
+                    string.setAttributes(
+                        checkboxAttributes(isChecked: checkbox.isChecked, format: format),
+                        range: NSRange(location: line.location, length: 1)
+                    )
+                }
+            }
+
+            let paragraphStyle = NSMutableParagraphStyle()
+            // Lines up wrapped text with the first line.
+            paragraphStyle.headIndent = string.checkbox(at: line.location)?.bounds.width ?? 0
+            string.setAttribute(.paragraphStyle, to: paragraphStyle, in: line)
+            let color = checkbox.isChecked ? Self.checkedTextColor : NSColor.textColor
+            string.setAttribute(.foregroundColor, to: color, in: line)
+        }
     }
 
     static func styleRuns(of string: NSAttributedString) -> [StyleRun] {
@@ -136,7 +261,28 @@ struct RichText: Sendable {
         string.enumerateAttributes(in: range) { attributes, subrange, _ in
             var format = Self.format(in: attributes)
             change(&format)
-            string.setAttributes(self.attributes(for: format), range: subrange)
+            if let checkbox = string.checkbox(at: subrange.location) {
+                let attributes = checkboxAttributes(isChecked: checkbox.isChecked, format: format)
+                string.setAttributes(attributes, range: subrange)
+            } else {
+                string.setAttributes(self.attributes(for: format), range: subrange)
+            }
+        }
+    }
+}
+
+extension NSMutableAttributedString {
+    /// Sets an attribute, or, for `nil`, removes it, unless all of `range` is that way already: a
+    /// text view lays out its text again after any change, even one without an effect.
+    fileprivate func setAttribute(_ name: NSAttributedString.Key, to value: NSObject?, in range: NSRange) {
+        var effectiveRange = NSRange()
+        let current =
+            attribute(name, at: range.location, longestEffectiveRange: &effectiveRange, in: range) as? NSObject
+        guard current != value || effectiveRange != range else { return }
+        if let value {
+            addAttribute(name, value: value, range: range)
+        } else {
+            removeAttribute(name, range: range)
         }
     }
 }

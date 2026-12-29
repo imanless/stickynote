@@ -75,8 +75,19 @@ extension NSTextView {
         undoManager?.setActionName(actionName)
     }
 
-    /// Selected ranges that contain text, ignoring a plain insertion point.
+    /// Selected ranges that contain text, ignoring a plain insertion point and the checkboxes of
+    /// checklist items, which get their format from the text next to them.
     private var selectedTextRanges: [NSRange] {
-        selectedRanges.map(\.rangeValue).filter { $0.length > 0 }
+        let checkboxes = textStorage.map(RichText.checkboxLocations(in:)) ?? []
+        return selectedRanges.map(\.rangeValue).flatMap { range in
+            var ranges: [NSRange] = []
+            var start = range.lowerBound
+            for checkbox in checkboxes where range.contains(checkbox) {
+                ranges.append(NSRange(start..<checkbox))
+                start = checkbox + 1
+            }
+            return ranges + [NSRange(start..<range.upperBound)]
+        }
+        .filter { $0.length > 0 }
     }
 }

@@ -5,6 +5,7 @@ Sticky notes for macOS that can stay on top of other windows.
 - Notes stay above all other apps, on every desktop, including over full-screen apps. New notes
   start out pinned; unpin one with its pin button or ⇧⌘P, or change the default in Settings.
 - Bold, italic, underline and strikethrough from the right-click menu or ⌘B / ⌘I / ⌘U.
+- Checklists, from a note's checklist button or ⇧⌘L. Click a circle to check off an item.
 - A different font or size for any words you select, from the right-click menu or the Format menu.
 - Six note colors, and a font and text size for each note, from the note's palette button.
 - Save a copy of a note in Apple's Notes app, from the palette button or File → Add to Notes….
@@ -39,6 +40,8 @@ To check that a download is genuine, see [Verifying downloads](SECURITY.md#verif
 | New note                  | ⌘N           |
 | Keep on top               | ⇧⌘P          |
 | Bold / Italic / Underline | ⌘B / ⌘I / ⌘U |
+| Checklist                 | ⇧⌘L          |
+| Check off an item         | ⇧⌘U          |
 | Bigger / smaller text     | ⌘+ / ⌘-      |
 | Note color                | ⌘1 – ⌘6      |
 | Settings                  | ⌘,           |

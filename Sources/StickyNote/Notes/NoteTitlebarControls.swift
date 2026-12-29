@@ -1,15 +1,23 @@
 import StickyNoteCore
 import SwiftUI
 
-/// The style and pin buttons shown at the right of a note's title bar.
+/// The checklist, style and pin buttons shown at the right of a note's title bar.
 struct NoteTitlebarControls: View {
     @Bindable var model: NoteModel
     let settings: AppSettings
+    let toggleChecklist: () -> Void
     let addToNotes: () -> Void
     @State private var isShowingStyle = false
 
     var body: some View {
         HStack(spacing: 4) {
+            Button(action: toggleChecklist) {
+                Image(systemName: "checklist")
+            }
+            .buttonStyle(.borderless)
+            .help("Checklist")
+            .accessibilityLabel("Checklist")
+
             Button {
                 isShowingStyle.toggle()
             } label: {

@@ -15,6 +15,11 @@ StickyNote collects no data. It reads and writes only:
   `NotesFilePath`), and
 - its own preferences (`io.github.imanless.StickyNote`).
 
+It controls one other app, Apple's Notes, and only when you choose Add to Notes or Update in Notes.
+It then adds or replaces that one note, and reads nothing but when the note was last changed. macOS
+asks for your permission first. You can change it in System Settings → Privacy & Security →
+Automation.
+
 Its only network connection is the update check, made with
 [Sparkle](https://sparkle-project.org): about once a day, if the user allows it, it downloads
 `https://github.com/imanless/stickynote/releases/latest/download/appcast.xml`. No information

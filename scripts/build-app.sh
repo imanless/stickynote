@@ -59,7 +59,8 @@ fi
 sign "$SPARKLE/Versions/B/Autoupdate"
 sign "$SPARKLE/Versions/B/Updater.app"
 sign "$SPARKLE"
-sign "$APP_BUNDLE"
+# With a Developer ID, macOS only lets the app ask to control Notes if it has this entitlement.
+sign --entitlements Support/StickyNote.entitlements "$APP_BUNDLE"
 codesign --verify --strict --deep "$APP_BUNDLE"
 
 echo "==> Done: $APP_BUNDLE"

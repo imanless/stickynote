@@ -70,11 +70,21 @@ struct NoteWindowControllerTests {
 
     @Test func addToNotesNeedsText() throws {
         let item = NSMenuItem(
-            title: "Add to Notes…", action: #selector(NoteWindowController.addToNotes(_:)), keyEquivalent: "")
+            title: "Add to Notes", action: #selector(NoteWindowController.addToNotes(_:)), keyEquivalent: "")
         #expect(controller.validateMenuItem(item) == (AppleNotes.icon != nil))
 
         textView.selectAll(nil)
         textView.insertText("  \n", replacementRange: textView.selectedRange())
         #expect(!controller.validateMenuItem(item))
+    }
+
+    @Test func menuItemSaysWhetherTheNoteIsAlreadyInNotes() {
+        let item = NSMenuItem(title: "", action: #selector(NoteWindowController.addToNotes(_:)), keyEquivalent: "")
+        _ = controller.validateMenuItem(item)
+        #expect(item.title == "Add to Notes")
+
+        model.notesCopy = NotesCopy(id: "1", modifiedAt: .now)
+        _ = controller.validateMenuItem(item)
+        #expect(item.title == "Update in Notes")
     }
 }

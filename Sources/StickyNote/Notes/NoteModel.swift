@@ -19,6 +19,9 @@ final class NoteModel {
     var isPinned: Bool {
         didSet { onChange?() }
     }
+    var notesCopy: NotesCopy? {
+        didSet { onChange?() }
+    }
 
     // Not observed: no SwiftUI view shows these, and the frame changes continuously
     // while the window is dragged.
@@ -42,6 +45,7 @@ final class NoteModel {
         color = note.color
         font = note.font
         isPinned = note.isPinned
+        notesCopy = note.notesCopy
         frame = note.frame
         modifiedAt = note.modifiedAt
     }
@@ -70,6 +74,7 @@ final class NoteModel {
             font: font,
             frame: frame,
             isPinned: isPinned,
+            notesCopy: notesCopy,
             createdAt: createdAt,
             modifiedAt: modifiedAt
         )

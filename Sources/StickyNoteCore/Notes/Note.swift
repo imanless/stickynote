@@ -19,6 +19,8 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
     public var frame: NoteFrame
     /// Whether the note floats above other applications' windows.
     public var isPinned: Bool
+    /// The note in Notes to update when this one is saved there again.
+    public var notesCopy: NotesCopy?
     public let createdAt: Date
     public var modifiedAt: Date
 
@@ -32,6 +34,7 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
         font: FontOverride = FontOverride(),
         frame: NoteFrame,
         isPinned: Bool = false,
+        notesCopy: NotesCopy? = nil,
         createdAt: Date = Date(),
         modifiedAt: Date? = nil
     ) {
@@ -44,6 +47,7 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
         self.font = font
         self.frame = frame
         self.isPinned = isPinned
+        self.notesCopy = notesCopy
         self.createdAt = createdAt
         self.modifiedAt = modifiedAt ?? createdAt
     }
@@ -69,6 +73,7 @@ public struct Note: Codable, Equatable, Identifiable, Sendable {
         font = (try? container.decodeIfPresent(FontOverride.self, forKey: .font)) ?? FontOverride()
         frame = try container.decode(NoteFrame.self, forKey: .frame)
         isPinned = try container.decode(Bool.self, forKey: .isPinned)
+        notesCopy = try? container.decodeIfPresent(NotesCopy.self, forKey: .notesCopy)
         createdAt = try container.decode(Date.self, forKey: .createdAt)
         modifiedAt = try container.decode(Date.self, forKey: .modifiedAt)
     }

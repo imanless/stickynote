@@ -40,7 +40,7 @@ struct NoteStylePanel: View {
 
                 Button(action: addToNotes) {
                     Label {
-                        Text("Add to Notes…")
+                        Text(AppleNotes.actionTitle(for: model.notesCopy))
                     } icon: {
                         Image(nsImage: notesIcon)
                             .resizable()

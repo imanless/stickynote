@@ -7,36 +7,69 @@ Sticky notes for macOS that can stay on top of other windows.
 [Download the latest version](https://github.com/imanless/stickynote/releases/latest). It's free and
 needs macOS 14 or later. See [Installing](#installing) for how to open it the first time.
 
-- Notes stay above all other apps, on every desktop, including over full-screen apps. New notes
-  start out pinned; unpin one with its pin button or ⇧⌘P, or change the default in Settings.
-- Bold, italic, underline and strikethrough from the right-click menu or ⌘B / ⌘I / ⌘U.
-- Checklists, from a note's checklist button or ⇧⌘L. Click a circle to check off an item.
-- A different font or size for any words you select, from the right-click menu or the Format menu.
-- Six note colors, and a font and text size for each note, from the note's palette button.
-- Save a copy of a note in Apple's Notes app, from the palette button or File → Add to Notes.
-  Checklists stay checklists, and saving a note again updates its copy. The first time, macOS asks
-  whether StickyNote may control Notes.
-- Set the default font and size, and whether new notes are pinned, in Settings (⌘,).
-- Notes save as you type and reopen where you left them.
+<table>
+  <thead>
+    <tr>
+      <th width="50%">Stays on top</th>
+      <th width="50%">Checklists</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="docs/images/pin.png" alt="A pinned note stays in front of a document, an unpinned one goes behind it"></td>
+      <td><img src="docs/images/checklist.png" alt="Three lines become a checklist, then two items are checked off"></td>
+    </tr>
+    <tr>
+      <td>A pinned note stays in front of all other apps, even full-screen ones. Click the pin to unpin it.</td>
+      <td>Select some lines and click the checklist button. Click a circle to check off an item.</td>
+    </tr>
+  </tbody>
+</table>
 
-The app only goes online to check for a newer version, about once a day, and only if you allow
-it.
+<table>
+  <thead>
+    <tr>
+      <th width="50%">Text styles</th>
+      <th width="50%">Colors and fonts</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><img src="docs/images/styles.png" alt="A right-click menu makes words bold and larger, ⌘U underlines them"></td>
+      <td><img src="docs/images/colors.png" alt="A note changes through its six colors"></td>
+    </tr>
+    <tr>
+      <td>Right-click selected words to change their style, font or size. The Format menu works too.</td>
+      <td>Click the palette button to pick one of six colors. You can also set the font and size of the note there.</td>
+    </tr>
+  </tbody>
+</table>
+
+| Save to Notes |
+| --- |
+| ![A checklist is added to Notes, gets another item, and the same note is updated](docs/images/notes.png) |
+| Click the palette button, then Add to Notes, to copy a note to Apple's Notes app. You can check off the items there too. Do it again later to update the same note. The first time, macOS asks if StickyNote may control Notes. |
+
+Notes are saved as you type, and they're back in the same place when you reopen the app. Pinned
+notes show on every desktop. New notes start out pinned, but you can change that in Settings, along
+with the default font and size.
+
+About once a day the app checks for updates, if you allow it. It doesn't go online for anything
+else.
 
 ## Installing
-
-Requires macOS 14 or later.
 
 1. Download the `.dmg` file from the [latest release](https://github.com/imanless/stickynote/releases/latest).
 2. Open it and drag StickyNote into Applications.
 3. Open StickyNote.
 
-The app isn't notarized by Apple yet, so the first time you open it macOS says it can't verify
-it. Click Done, then go to System Settings → Privacy & Security, scroll down, and click
+The app isn't notarized by Apple yet, so macOS says it can't verify it when you open it for the
+first time. Click Done, then go to System Settings → Privacy & Security, scroll down, and click
 Open Anyway next to StickyNote. You only need to do this once.
 
-StickyNote updates itself: when a new version is out, it shows what changed and installs it
-with one click. To check right away, choose StickyNote → Check for Updates…. Versions before
-0.3.0 can't do this; replace those once by downloading the new `.dmg`. Your notes are kept.
+When a new version is out, StickyNote shows what changed and installs it with one click. You can
+also look for one yourself with Check for Updates… in the StickyNote menu. If your version is older
+than 0.3.0, download the new `.dmg` once instead. Your notes are kept.
 
 To check that a download is genuine, see [Verifying downloads](SECURITY.md#verifying-downloads).
 

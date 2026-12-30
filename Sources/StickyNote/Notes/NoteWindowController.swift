@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import StickyNoteCore
 import SwiftUI
 
@@ -26,6 +27,9 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
     private let textView = NoteWindowController.makeTextView()
     /// Distinguishes the user deleting the note from the window closing for any other reason.
     private var isDeleting = false
+    /// Keeps a second click from adding the note twice while Notes is still opening.
+    private var isSavingToNotes = false
+    private let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "StickyNote", category: "Notes")
 
     init(model: NoteModel, settings: AppSettings) {
         self.model = model
@@ -249,18 +253,57 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         textView.toggleChecked()
     }
 
-    /// Shows Notes' panel for saving a copy of this note in the Notes app.
+    /// Saves this note to the Notes app: to the same note as last time, if there is one.
     @objc func addToNotes(_ sender: Any?) {
-        guard !model.note.isBlank, let service = AppleNotes.makeService() else {
+        guard !model.note.isBlank, AppleNotes.icon != nil else {
             NSSound.beep()
             return
         }
+        guard !isSavingToNotes else { return }
+        isSavingToNotes = true
+        Task {
+            defer { isSavingToNotes = false }
+            do {
+                let copy = try await AppleNotes.save(
+                    textView.attributedString(),
+                    to: model.notesCopy,
+                    askAboutChanges: askAboutChangesInNotes
+                )
+                if let copy {
+                    model.notesCopy = copy
+                }
+            } catch {
+                logger.error("Saving to Notes failed: \(error.localizedDescription, privacy: .public)")
+                // Usually because the user didn't allow it. The panel needs no permission.
+                showNotesPanel()
+            }
+        }
+    }
+
+    private func askAboutChangesInNotes() async -> NotesScripting.ChangedNoteChoice {
+        guard let window else { return .cancel }
+        let alert = NSAlert()
+        alert.messageText = "This note was changed in Notes."
+        alert.informativeText = "If you replace it, the changes made there are lost."
+        alert.addButton(withTitle: "Add as New Note")
+        alert.addButton(withTitle: "Replace").hasDestructiveAction = true
+        alert.addButton(withTitle: "Cancel")
+        switch await alert.beginSheetModal(for: window) {
+        case .alertFirstButtonReturn: return .addNew
+        case .alertSecondButtonReturn: return .replace
+        default: return .cancel
+        }
+    }
+
+    private func showNotesPanel() {
         // Notes isn't given a window to attach its panel to, so it shows the panel over the whole
         // screen. Attached to the note, the panel is centered on the note and runs off the screen
         // when the note is near an edge.
         // Formatted text goes in the panel's text field. Other kinds of items, such as RTF data,
         // would be shown as an attachment instead.
-        service.perform(withItems: [RichText.spellingOutCheckboxes(in: textView.attributedString())])
+        AppleNotes.makeService()?.perform(
+            withItems: [RichText.spellingOutCheckboxes(in: textView.attributedString())]
+        )
     }
 
     @objc func makeTextBigger(_ sender: Any?) {
@@ -284,6 +327,7 @@ final class NoteWindowController: NSWindowController, NSWindowDelegate, NSMenuIt
         case #selector(makeTextSmaller(_:)):
             return FontSettings.nextStandardSize(from: font.size, larger: false) != font.size
         case #selector(addToNotes(_:)):
+            menuItem.title = AppleNotes.actionTitle(for: model.notesCopy)
             return !model.note.isBlank && AppleNotes.icon != nil
         case #selector(toggleKeepOnTop(_:)):
             menuItem.state = model.isPinned ? .on : .off

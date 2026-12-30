@@ -37,6 +37,10 @@ final class NoteStoreTests {
                 font: FontOverride(family: "Menlo", size: 18),
                 frame: NoteFrame(x: 10, y: 20, width: 300, height: 250),
                 isPinned: true,
+                notesCopy: NotesCopy(
+                    id: "x-coredata://1/ICNote/p1",
+                    modifiedAt: Date(timeIntervalSince1970: 1_700_000_400)
+                ),
                 createdAt: Date(timeIntervalSince1970: 1_700_000_000),
                 modifiedAt: Date(timeIntervalSince1970: 1_700_000_500)
             ),

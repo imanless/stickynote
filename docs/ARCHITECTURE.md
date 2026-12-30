@@ -7,7 +7,7 @@ StickyNote is a Swift package with two modules. Its one dependency is
 Sources/
   StickyNoteCore/        Model and storage. Foundation only, no UI, fully unit tested.
     Notes/               Note, NoteColor, FontOverride, NoteFrame, TextStyle, StyleRun, FontRun,
-                         ChecklistItem
+                         ChecklistItem, NotesCopy
     Storage/             NoteStore: reads and writes notes.json
     Settings/            FontSettings, NewNoteDefaults, and the KeyValueStore they are saved to
   StickyNote/            The macOS app (AppKit, with SwiftUI for small views)
@@ -28,9 +28,13 @@ scripts/                 Build, packaging and release helpers
 - **`NotesController`** owns every open note. It loads notes at launch, creates and deletes
   note windows, and saves all notes to the `NoteStore` half a second after the last change.
 - **`NoteWindowController`** manages one note's window: its text view, color, font, and Keep
-  on Top window level. Add to Notes hands the note's text to the share extension of Apple's
-  Notes app (`AppleNotes`), which needs no permission. Edits flow into its **`NoteModel`**,
-  which reports them back to `NotesController` so they get saved.
+  on Top window level. Edits flow into its **`NoteModel`**, which reports them back to
+  `NotesController` so they get saved.
+- **`AppleNotes`** is behind Add to Notes. It writes the note as HTML that Notes turns into a note
+  with a real checklist, and **`NotesScripting`** hands it to Notes with Apple events. The sticky
+  note keeps the ID of its copy in Notes and when that was last changed there (`NotesCopy`), so
+  saving again updates the same note, and asks first if the copy was changed in Notes. If the user
+  doesn't allow controlling Notes, its share extension saves the note as text instead.
 - **`RichText`** converts between what the text view displays and what is stored: plain text
   plus a list of `StyleRun`s (for example "bold from character 0, length 5") and `FontRun`s
   (for example "24 pt from character 0, length 5"). A font run stores only what was chosen for
@@ -61,6 +65,7 @@ Notes are stored as readable JSON in `~/Library/Application Support/StickyNote/n
       "color" : "yellow",
       "font" : { "size" : 18 },
       "isPinned" : true,
+      "notesCopy" : { "id" : "x-coredata://…/ICNote/p1", "modifiedAt" : "2026-10-16T08:00:00Z" },
       "frame" : { "x" : 300, "y" : 300, "width" : 260, "height" : 240 },
       "createdAt" : "2026-10-16T08:00:00Z",
       "modifiedAt" : "2026-10-16T08:00:00Z"

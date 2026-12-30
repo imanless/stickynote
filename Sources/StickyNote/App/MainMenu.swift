@@ -55,7 +55,7 @@ enum MainMenu {
         menu.addItem(withTitle: "New Note", action: #selector(AppDelegate.newNote(_:)), keyEquivalent: "n")
         menu.addItem(.separator())
         menu.addItem(
-            withTitle: "Add to Notes…",
+            withTitle: AppleNotes.actionTitle(for: nil),
             action: #selector(NoteWindowController.addToNotes(_:)),
             keyEquivalent: ""
         )

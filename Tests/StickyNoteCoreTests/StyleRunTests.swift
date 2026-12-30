@@ -66,12 +66,14 @@ struct NoteDecodingTests {
         styles stylesJSON: String? = nil,
         font fontJSON: String? = nil,
         fontRuns fontRunsJSON: String? = nil,
-        checklist checklistJSON: String? = nil
+        checklist checklistJSON: String? = nil,
+        notesCopy notesCopyJSON: String? = nil
     ) throws -> Note {
         let stylesField = stylesJSON.map { #""styles": \#($0),"# } ?? ""
         let fontField = fontJSON.map { #""font": \#($0),"# } ?? ""
         let fontRunsField = fontRunsJSON.map { #""fontRuns": \#($0),"# } ?? ""
         let checklistField = checklistJSON.map { #""checklist": \#($0),"# } ?? ""
+        let notesCopyField = notesCopyJSON.map { #""notesCopy": \#($0),"# } ?? ""
         let json = """
             {
               "id": "11111111-1111-1111-1111-111111111111",
@@ -80,6 +82,7 @@ struct NoteDecodingTests {
               \(fontField)
               \(fontRunsField)
               \(checklistField)
+              \(notesCopyField)
               "color": "yellow",
               "frame": {"x": 0, "y": 0, "width": 200, "height": 200},
               "isPinned": false,
@@ -142,6 +145,11 @@ struct NoteDecodingTests {
     @Test func unreadableChecklistItemsAreSkippedAndReadableOnesKept() throws {
         let note = try decodeNote(checklist: #"[{"location": 0, "isChecked": true}, {"location": "first"}]"#)
         #expect(note.checklist == [ChecklistItem(location: 0, isChecked: true)])
+    }
+
+    @Test func missingOrUnreadableNotesCopyIsIgnored() throws {
+        #expect(try decodeNote().notesCopy == nil)
+        #expect(try decodeNote(notesCopy: #"{"id": 5}"#).notesCopy == nil)
     }
 
     @Test func unreadableFontFallsBackToTheDefaultAndKeepsTheNote() throws {

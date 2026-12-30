@@ -6,6 +6,17 @@ All notable changes to StickyNote are listed here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-30
+
+### Changed
+
+- Add to Notes keeps checklists, and bold, italic and underlined text. It now saves straight to
+  Notes. The first time, macOS asks whether StickyNote may control Notes. If you don't allow it, you
+  get Notes' own panel as before.
+- Saving a note again updates its copy in Notes instead of adding another one. If the copy was
+  changed in Notes, StickyNote asks before replacing it. A change made on another device counts once
+  Notes on this Mac has it.
+
 ## [0.8.1] - 2026-12-29
 
 ### Changed
@@ -88,7 +99,8 @@ All notable changes to StickyNote are listed here. The format follows
 - Six note colors.
 - Notes save automatically and reopen where you left them.
 
-[Unreleased]: https://github.com/imanless/stickynote/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/imanless/stickynote/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/imanless/stickynote/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/imanless/stickynote/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/imanless/stickynote/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/imanless/stickynote/compare/v0.6.0...v0.7.0

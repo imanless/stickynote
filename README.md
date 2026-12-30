@@ -8,7 +8,9 @@ Sticky notes for macOS that can stay on top of other windows.
 - Checklists, from a note's checklist button or ⇧⌘L. Click a circle to check off an item.
 - A different font or size for any words you select, from the right-click menu or the Format menu.
 - Six note colors, and a font and text size for each note, from the note's palette button.
-- Save a copy of a note in Apple's Notes app, from the palette button or File → Add to Notes….
+- Save a copy of a note in Apple's Notes app, from the palette button or File → Add to Notes.
+  Checklists stay checklists, and saving a note again updates its copy. The first time, macOS asks
+  whether StickyNote may control Notes.
 - Set the default font and size, and whether new notes are pinned, in Settings (⌘,).
 - Notes save as you type and reopen where you left them.
 

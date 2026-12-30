@@ -2,6 +2,11 @@
 
 Sticky notes for macOS that can stay on top of other windows.
 
+![Four sticky notes floating above a document on a Mac](docs/images/stickynote.png)
+
+[Download the latest version](https://github.com/imanless/stickynote/releases/latest). It's free and
+needs macOS 14 or later. See [Installing](#installing) for how to open it the first time.
+
 - Notes stay above all other apps, on every desktop, including over full-screen apps. New notes
   start out pinned; unpin one with its pin button or ⇧⌘P, or change the default in Settings.
 - Bold, italic, underline and strikethrough from the right-click menu or ⌘B / ⌘I / ⌘U.

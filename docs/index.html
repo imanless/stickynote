@@ -421,6 +421,8 @@ for (const film of document.querySelectorAll("video")) {
   film.addEventListener("play", show);
   film.addEventListener("pause", show);
   film.after(button);
+  // Safari hides the still picture before the film has arrived, so the picture also lies behind it.
+  film.style.background = `url(${film.poster}) 0 0 / 100% 100%`;
   show();
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) onScreen.observe(film);
 }

@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StickyNote: free sticky notes for Mac that stay on top</title>
+<meta name="description" content="Free, open source sticky notes for Mac. Pin a note and it stays in front of your other windows. Notes can have checklists, and you can save them to Apple Notes.">
+<meta name="color-scheme" content="light">
+<link rel="canonical" href="https://imanless.github.io/stickynote/">
+<link rel="icon" href="images/icon.png">
+<link rel="apple-touch-icon" href="images/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://imanless.github.io/stickynote/">
+<meta property="og:title" content="StickyNote: free sticky notes for Mac that stay on top">
+<meta property="og:description" content="Pin a note and it stays in front of your other windows. Notes can have checklists, and you can save them to Apple Notes.">
+<meta property="og:image" content="https://imanless.github.io/stickynote/images/link-preview.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "StickyNote",
+  "description": "Sticky notes for Mac that stay on top of other windows, with checklists you can save to Apple Notes.",
+  "operatingSystem": "macOS 14 or later",
+  "applicationCategory": "UtilitiesApplication",
+  "url": "https://imanless.github.io/stickynote/",
+  "downloadUrl": "https://github.com/imanless/stickynote/releases/latest",
+  "image": "https://imanless.github.io/stickynote/images/stickynote.jpg",
+  "license": "https://github.com/imanless/stickynote/blob/main/LICENSE",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+}
+</script>
+<style>
+:root {
+  --ink: #1d1d1f;
+  --quiet: #6e6e73;
+  --tile: #f5f5f5;
+  --line: #d2d2d7;
+  --blue: #0071e3;
+  --side: max(24px, (100vw - 1020px) / 2);
+}
+
+* { box-sizing: border-box; margin: 0; }
+html { color-scheme: light; }
+body { background: #fff; color: var(--ink); font: 1.0625rem/1.47 system-ui, -apple-system, "Helvetica Neue", sans-serif; position: relative; }
+h1, h2 { font-weight: 600; }
+p, li { text-wrap: pretty; }
+a { color: #0066cc; text-underline-offset: .15em; }
+img, video { display: block; height: auto; max-width: 100%; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+header, .intro, .tiles, .rows, footer { padding-inline: var(--side); }
+/* Like the toolbar of a Mac app: a group of glass buttons, and the page fades out under it instead of a solid bar. */
+header { align-items: center; display: flex; height: 68px; justify-content: space-between; position: sticky; top: 0; z-index: 1; }
+header::before { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); background: linear-gradient(rgb(255 255 255 / .95), rgb(255 255 255 / .6) 60%, rgb(255 255 255 / 0)); content: ""; inset: 0 0 -12px; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); position: absolute; z-index: -1; }
+header a { color: var(--ink); text-decoration: none; }
+.name { align-items: center; display: flex; font-size: 1.1875rem; font-weight: 600; gap: 9px; }
+nav { -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); background: rgb(255 255 255 / .55); border-radius: 980px; box-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 4px 18px rgb(0 0 0 / .1), inset 0 1px 1px rgb(255 255 255 / .9); display: flex; font-size: .875rem; padding: 4px; }
+nav a { border-radius: 980px; padding: 6px 14px; }
+nav a:hover { background: rgb(0 0 0 / .06); }
+nav a:active { background: rgb(0 0 0 / .1); }
+
+.intro { padding-block: 44px 20px; }
+h1 { font-size: clamp(2.5rem, 5.8vw, 4.5rem); letter-spacing: -.015em; line-height: 1.05; max-width: 10em; }
+.lead { color: var(--quiet); font-size: 1.3125rem; line-height: 1.38; margin-top: 20px; max-width: 28em; }
+.start { align-items: center; color: var(--quiet); display: flex; flex-wrap: wrap; font-size: .9375rem; gap: 12px 18px; margin: 28px 0 56px; }
+.button { background: var(--blue); border-radius: 980px; color: #fff; font-size: 1.0625rem; padding: 11px 22px; text-decoration: none; }
+.button:hover { background: #0068d1; }
+.button:active { background: #005bb8; }
+.intro img { border-radius: 20px; width: 100%; }
+
+/* The films have the same gray as the tiles, so the notes stand on the tile itself. */
+.tiles { display: grid; gap: 20px; grid-template-columns: 1fr 1fr; }
+.tile { background: var(--tile); border-radius: 28px; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; position: relative; }
+.tile h2 { font-size: 1.75rem; letter-spacing: .004em; line-height: 1.14; }
+.tile p { color: var(--quiet); margin-top: 8px; max-width: 21.5em; }
+.tile video { align-self: center; }
+.tile div { padding: 32px 32px 0; position: relative; z-index: 1; }
+.tile.wide { flex-direction: row; grid-column: 1 / -1; padding-bottom: 16px; }
+.tile.wide div { flex: 0 0 304px; padding-right: 0; }
+/* The left edge of this film is only shadow, so it may reach under the text. */
+.tile.wide video { flex: 1; margin-left: -34px; min-width: 0; }
+.stop { background: rgb(210 210 215 / .64) content-box; border: 0; border-radius: 50%; bottom: 8px; color: var(--ink); cursor: pointer; height: 44px; padding: 4px; position: absolute; right: 8px; width: 44px; }
+.stop:hover { background-color: rgb(200 200 206 / .9); }
+.stop svg { display: block; fill: currentColor; margin: auto; }
+
+.rows { padding-block: 72px 88px; }
+.rows section { align-items: baseline; border-top: 1px solid var(--line); display: grid; gap: 0 40px; grid-template-columns: 304px 1fr; padding-block: 32px 40px; scroll-margin-top: 84px; }
+.rows h2 { font-size: 1.3125rem; line-height: 1.38; }
+.rows p, .rows ol { max-width: 34em; }
+.rows p + p, .rows ol + p { margin-top: 1em; }
+.rows ol { padding-left: 1.3em; }
+.rows li + li { margin-top: .5em; }
+
+footer { background: var(--tile); color: var(--quiet); font-size: .8125rem; padding-block: 24px 40px; }
+footer a { color: var(--ink); display: inline-block; margin: 0 24px 12px 0; }
+
+/* The note you can try out, with the sizes of a real one. Its buttons and circles are pictures of the app.
+   It is only there when scripts run and the window is wide enough. */
+.note { background: var(--paper, #fff59e); border-radius: 16px; box-shadow: inset 0 .5px rgb(255 255 255 / .55), inset 0 1px rgb(255 255 255 / .25), 0 0 0 .5px rgb(0 0 0 / .22), 0 18px 40px rgb(0 0 0 / .26); color: #000; font-size: 20px; line-height: 23.5px; padding: 0 12px 20px 14px; position: fixed; right: max(24px, var(--side) - 196px); top: 84px; width: 292px; z-index: 2; }
+.note.loose { position: absolute; }
+.note strong { display: block; font-weight: 700; margin-top: 4px; }
+.bar { align-items: center; cursor: grab; display: flex; gap: 9px; height: 32px; margin: 0 -12px 0 -14px; padding: 0 8px 0 9px; touch-action: none; user-select: none; }
+.bar:active { cursor: grabbing; }
+.bar i, .close { background: #f9c600; border: 0; border-radius: 50%; box-shadow: inset 0 0 0 .5px rgb(0 0 0 / .12); height: 14px; padding: 0; width: 14px; }
+.close { background: #fe5557; cursor: pointer; }
+.bar i:last-of-type { background: #2fc550; }
+.tools { background: url(images/note/pinned.png) 0 0 / 60px; display: flex; height: 24px; margin-left: auto; width: 60px; }
+.loose .tools { background-image: url(images/note/unpinned.png); }
+.tools button { background: none; border: 0; cursor: pointer; flex: 1; padding: 0; }
+
+.colors { background: #f7f7f7; border-radius: 15px; box-shadow: 0 0 0 .5px rgb(0 0 0 / .15), 0 14px 30px rgb(0 0 0 / .28); display: flex; gap: 8px; padding: 10px; position: absolute; right: 8px; top: 40px; z-index: 1; }
+.colors[hidden] { display: none; }
+.colors::before { background: inherit; border-radius: 3px 0 0; content: ""; height: 12px; position: absolute; right: 23px; rotate: 45deg; top: -5px; width: 12px; }
+.note input { appearance: none; background: url(images/note/open.png) 0 0 / 21px; cursor: pointer; flex: none; height: 21px; margin: 2px 0 0; width: 21px; }
+.note input:checked { background-image: url(images/note/checked.png); }
+.colors input { background: var(--color); border: 1px solid rgb(0 0 0 / .25); border-radius: 50%; height: 24px; margin: 0; width: 24px; }
+.colors input:checked { background: center / 24px url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%23000b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6.2 10.4 2.6 2.7L13.8 7'/%3E%3C/svg%3E") var(--color); }
+
+.note ul { list-style: none; max-height: 50vh; overflow-y: auto; padding: 0; }
+.note li { align-items: start; display: flex; gap: 5px; padding-left: 4px; }
+.note li + li { margin: 0; }
+.note li span { cursor: text; flex: 1; min-width: 0; outline: 0; overflow-wrap: anywhere; }
+.note li span:empty::before { color: rgb(0 0 0 / .5); content: "Add a line"; }
+.note ul:not(.plain) li:has(:checked) { color: rgb(0 0 0 / .45); }
+.note .plain li { padding: 0; }
+.note .plain input { display: none; }
+
+@media (max-width: 599px) {
+  .name { font-size: 1.0625rem; gap: 7px; }
+  .name img { width: 26px; }
+  nav a { padding-inline: 10px; white-space: nowrap; }
+  h1 { text-wrap: balance; }
+}
+/* On very small phones the icon is enough. */
+@media (max-width: 379px) {
+  .name { font-size: 0; }
+}
+@media (max-width: 899px) {
+  .note { display: none; }
+  .intro { padding-top: 32px; }
+  .tiles { grid-template-columns: 1fr; }
+  .tile { padding-bottom: 36px; }
+  .tile.wide { flex-direction: column; }
+  .tile.wide div { flex: none; padding-right: 32px; }
+  .tile.wide video { margin-left: 0; width: 100%; }
+  .rows section { display: block; }
+  .rows h2 { margin-bottom: 8px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <a class="name" href="#"><img src="images/icon.png" alt="" width="30" height="30"> StickyNote</a>
+  <nav>
+    <a href="#installing">Installing</a>
+    <a href="https://github.com/imanless/stickynote">Source code</a>
+  </nav>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Sticky notes for Mac that stay on top</h1>
+    <p class="lead">Pin a note and it stays in front of your other windows until you unpin it. Notes can have checklists, and you can save them to Apple Notes.</p>
+    <p class="start"><a class="button" href="https://github.com/imanless/stickynote/releases/latest/download/StickyNote.dmg">Download for Mac</a> Free. Requires macOS 14 or later.</p>
+    <img decoding="sync" fetchpriority="high" src="images/stickynote.jpg" width="1920" height="1247" alt="Four sticky notes around a cake recipe on a Mac">
+  </div>
+
+  <div class="tiles">
+    <section class="tile">
+      <div>
+        <h2>Pinned notes</h2>
+        <p>A pinned note stays in front of all other apps, even full-screen ones. Unpin it, and it goes behind your other windows again.</p>
+      </div>
+      <video src="videos/pin.mp4" poster="videos/pin.jpg" width="504" height="348" muted loop playsinline preload="none" aria-label="A pinned note stays in front of a document, an unpinned one goes behind it"></video>
+    </section>
+
+    <section class="tile">
+      <div>
+        <h2>Checklists</h2>
+        <p>Select some lines and click the checklist button. Click a circle to check off an item.</p>
+      </div>
+      <video src="videos/checklist.mp4" poster="videos/checklist.jpg" width="504" height="348" muted loop playsinline preload="none" aria-label="Three lines become a checklist, then two items are checked off"></video>
+    </section>
+
+    <section class="tile wide">
+      <div>
+        <h2>Save to Apple Notes</h2>
+        <p>Click the palette button, then Add to Notes. You can check off the items in Notes too, and on your iPhone if Notes syncs with iCloud.</p>
+        <p>Do it again later to update the same note.</p>
+      </div>
+      <video src="videos/notes.mp4" poster="videos/notes.jpg" width="796" height="348" muted loop playsinline preload="none" aria-label="A checklist is added to Notes, gets another item, and the same note is updated"></video>
+    </section>
+
+    <section class="tile">
+      <div>
+        <h2>Text styles</h2>
+        <p>Right-click selected words to change their style, font or size.</p>
+      </div>
+      <video src="videos/styles.mp4" poster="videos/styles.jpg" width="552" height="408" muted loop playsinline preload="none" aria-label="A right-click menu makes words bold and larger, ⌘U underlines them"></video>
+    </section>
+
+    <section class="tile">
+      <div>
+        <h2>Colors and fonts</h2>
+        <p>Click the palette button to pick one of six colors, a font and a size.</p>
+      </div>
+      <video src="videos/colors.mp4" poster="videos/colors.jpg" width="552" height="408" muted loop playsinline preload="none" aria-label="A note changes through its six colors"></video>
+    </section>
+  </div>
+
+  <div class="rows">
+    <section>
+      <h2>If you use Stickies</h2>
+      <div>
+        <p>Stickies, the app that comes with your Mac, can also keep notes in front with Window → Float on Top. StickyNote has checklists, and it can save a single note to Apple Notes and update it later.</p>
+        <p>Some things only work in Stickies. Its notes can hold pictures and PDFs, turn see-through, and be collapsed.</p>
+      </div>
+    </section>
+
+    <section>
+      <h2>Your notes</h2>
+      <p>Notes are saved in a file on your Mac as you type. You don’t need an account, and the app only goes online to check for updates, if you allow it.</p>
+    </section>
+
+    <section id="installing">
+      <h2>Installing</h2>
+      <div>
+        <ol>
+          <li><a href="https://github.com/imanless/stickynote/releases/latest/download/StickyNote.dmg">Download the .dmg file</a>, open it, and drag StickyNote into Applications.</li>
+          <li>Open StickyNote. The first time, macOS says it can’t verify the app. Click Done, not Move to Trash.</li>
+          <li>Go to System Settings → Privacy &amp; Security, scroll down, and click Open Anyway next to StickyNote. Confirm with your password.</li>
+        </ol>
+        <p>You only need to do this once, and <a href="https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac">Apple describes the steps too</a>. macOS asks because the app isn’t notarized, which takes a paid developer membership. The <a href="https://github.com/imanless/stickynote">source code</a> is public, and you can <a href="https://github.com/imanless/stickynote/blob/main/SECURITY.md#verifying-downloads">check that a download is genuine</a>.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <a href="https://github.com/imanless/stickynote/releases">What’s new</a>
+  <a href="https://github.com/imanless/stickynote/issues">Report a problem</a>
+  <a href="https://github.com/imanless/stickynote/blob/main/LICENSE">MIT License</a>
+  <p>StickyNote isn’t made or endorsed by Apple. Mac, macOS and iPhone are trademarks of Apple Inc., registered in the U.S. and other countries and regions.</p>
+</footer>
+
+<aside class="note" aria-label="A note to try out" hidden>
+  <div class="bar">
+    <button class="close" title="Close" aria-label="Close this note"></button><i></i><i></i>
+    <div class="tools">
+      <button class="list" title="Checklist" aria-label="Checklist" aria-pressed="true"></button>
+      <button class="palette" title="Color" aria-label="Color" aria-expanded="false"></button>
+      <button class="pin" title="Keep on top" aria-label="Keep on top" aria-pressed="true"></button>
+    </div>
+  </div>
+  <div class="colors" role="radiogroup" aria-label="Color" hidden>
+    <input type="radio" name="color" value="#fff59e" style="--color: #fff59e" title="Yellow" aria-label="Yellow" checked>
+    <input type="radio" name="color" value="#faccde" style="--color: #faccde" title="Pink" aria-label="Pink">
+    <input type="radio" name="color" value="#c2e3fa" style="--color: #c2e3fa" title="Blue" aria-label="Blue">
+    <input type="radio" name="color" value="#ccf2c7" style="--color: #ccf2c7" title="Green" aria-label="Green">
+    <input type="radio" name="color" value="#decff7" style="--color: #decff7" title="Purple" aria-label="Purple">
+    <input type="radio" name="color" value="#e8e8e8" style="--color: #e8e8e8" title="Gray" aria-label="Gray">
+  </div>
+  <strong>Try this note</strong>
+  <ul>
+    <li><input type="checkbox" id="scrolled" aria-label="Done"><span contenteditable="plaintext-only" role="textbox" aria-label="Line" spellcheck="false">Scroll. It stays on top.</span></li>
+    <li><input type="checkbox" id="dragged" aria-label="Done"><span contenteditable="plaintext-only" role="textbox" aria-label="Line" spellcheck="false">Drag it by the top edge.</span></li>
+    <li><input type="checkbox" aria-label="Done"><span contenteditable="plaintext-only" role="textbox" aria-label="Line" spellcheck="false">Check off this line.</span></li>
+    <li><input type="checkbox" id="colored" aria-label="Done"><span contenteditable="plaintext-only" role="textbox" aria-label="Line" spellcheck="false">Pick another color.</span></li>
+    <li><input type="checkbox" id="unpinned" aria-label="Done"><span contenteditable="plaintext-only" role="textbox" aria-label="Line" spellcheck="false">Click the pin, then scroll.</span></li>
+    <li><input type="checkbox" aria-label="Done"><span contenteditable="plaintext-only" role="textbox" aria-label="Line" spellcheck="false"></span></li>
+  </ul>
+</aside>
+
+<script>
+const note = document.querySelector(".note");
+const [bar, pin, list, palette, colors, lines] = [".bar", ".pin", ".list", ".palette", ".colors", "ul"].map(name => note.querySelector(name));
+const isLoose = () => note.classList.contains("loose");
+
+// Each step checks itself off the first time you do it.
+const steps = new Set(["scrolled", "dragged", "colored", "unpinned"]);
+const done = step => {
+  const box = document.getElementById(step);
+  if (steps.delete(step) && box) box.checked = true;
+};
+
+// Keeps the note inside the window. A pinned note is placed in the window, a loose one on the page.
+function move(x, y) {
+  const inside = (value, limit) => Math.max(0, Math.min(value, limit));
+  x = inside(x, document.documentElement.clientWidth - note.offsetWidth);
+  y = inside(y, innerHeight - note.offsetHeight);
+  note.style.left = `${x + (isLoose() ? scrollX : 0)}px`;
+  note.style.top = `${y + (isLoose() ? scrollY : 0)}px`;
+  note.style.right = "auto";
+}
+
+let grip;
+bar.addEventListener("pointerdown", event => {
+  if (event.target.closest("button")) return;
+  const { left, top } = note.getBoundingClientRect();
+  grip = { x: event.clientX - left, y: event.clientY - top };
+  bar.setPointerCapture(event.pointerId);
+});
+bar.addEventListener("pointermove", event => {
+  if (!grip) return;
+  move(event.clientX - grip.x, event.clientY - grip.y);
+  done("dragged");
+});
+for (const end of ["pointerup", "pointercancel"]) bar.addEventListener(end, () => { grip = null; });
+
+pin.addEventListener("click", () => {
+  const { left, top } = note.getBoundingClientRect();
+  note.classList.toggle("loose");
+  pin.setAttribute("aria-pressed", !isLoose());
+  move(left, top);
+  done("unpinned");
+});
+note.querySelector(".close").addEventListener("click", () => note.remove());
+
+list.addEventListener("click", () => { list.ariaPressed = !lines.classList.toggle("plain"); });
+
+const showColors = on => {
+  colors.hidden = !on;
+  palette.ariaExpanded = on;
+};
+palette.addEventListener("click", () => showColors(colors.hidden));
+colors.addEventListener("change", event => {
+  note.style.setProperty("--paper", event.target.value);
+  done("colored");
+});
+addEventListener("pointerdown", event => { if (!event.target.closest(".colors, .palette")) showColors(false); });
+addEventListener("keydown", event => { if (event.key === "Escape") showColors(false); });
+
+// Writing in the note: Return starts a new line, Backspace at the start of a line joins it with the one above.
+const write = (text, at) => {
+  text.focus();
+  getSelection().collapse(text.firstChild ?? text, at);
+};
+lines.addEventListener("keydown", event => {
+  const text = event.target, line = text.parentElement;
+  if (!text.isContentEditable || event.isComposing) return;
+  const range = getSelection().getRangeAt(0).cloneRange(), chosen = !range.collapsed;
+  range.setStart(text, 0);
+  const at = range.toString().length, all = text.textContent;
+  if (event.key === "Enter") {
+    const next = line.cloneNode(true), box = next.firstElementChild;
+    box.removeAttribute("id");
+    box.checked = false;
+    text.textContent = all.slice(0, at);
+    next.lastElementChild.textContent = all.slice(at);
+    line.after(next);
+    write(next.lastElementChild, 0);
+  } else if (event.key === "Backspace" && at === 0 && !chosen && line.previousElementSibling) {
+    const above = line.previousElementSibling.lastElementChild, end = above.textContent.length;
+    above.textContent += all;
+    line.remove();
+    write(above, end);
+  } else if (event.key === "ArrowUp" && line.previousElementSibling || event.key === "ArrowDown" && line.nextElementSibling) {
+    const other = (event.key === "ArrowUp" ? line.previousElementSibling : line.nextElementSibling).lastElementChild;
+    write(other, Math.min(at, other.textContent.length));
+  } else return;
+  event.preventDefault();
+});
+// Browsers can leave a line break in an emptied line, which would hide its hint.
+lines.addEventListener("input", event => { if (event.target.isContentEditable && !event.target.textContent) event.target.textContent = ""; });
+
+addEventListener("scroll", () => { if (scrollY > 120 && !isLoose()) done("scrolled"); }, { passive: true });
+addEventListener("resize", () => {
+  const { left, top } = note.getBoundingClientRect();
+  if (note.style.left && !isLoose()) move(left, top);
+});
+note.hidden = false;
+
+// The download starts right away, so the page moves on to the install steps.
+document.querySelector(".button").addEventListener("click", () => { location.hash = "installing"; });
+
+// A film plays while it is on screen. Its button stops it, and people who asked for less motion start it themselves.
+const icon = path => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${path}"/></svg>`;
+const onScreen = new IntersectionObserver(entries => {
+  for (const { target: film, isIntersecting } of entries) isIntersecting ? film.play().catch(() => {}) : film.pause();
+}, { threshold: .3 });
+for (const film of document.querySelectorAll("video")) {
+  const button = document.createElement("button");
+  button.className = "stop";
+  const show = () => {
+    button.innerHTML = icon(film.paused ? "M4.5 2.5v11l9-5.5z" : "M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z");
+    button.ariaLabel = film.paused ? "Play" : "Pause";
+  };
+  button.addEventListener("click", () => {
+    onScreen.unobserve(film);
+    film.paused ? film.play() : film.pause();
+  });
+  film.addEventListener("play", show);
+  film.addEventListener("pause", show);
+  film.after(button);
+  show();
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) onScreen.observe(film);
+}
+</script>
+</body>
+</html>

@@ -6,6 +6,7 @@
 <title>StickyNote: free sticky notes for Mac that stay on top</title>
 <meta name="description" content="Free, open source sticky notes for Mac. Pin a note and it stays in front of your other windows. Notes can have checklists, and you can save them to Apple Notes.">
 <meta name="color-scheme" content="light">
+<meta name="google-site-verification" content="rEOQV5hWMwWSRA-UQFYRnaA977lQXtjW5vU5KbqeiBY">
 <link rel="canonical" href="https://imanless.github.io/stickynote/">
 <link rel="icon" href="images/icon.png">
 <link rel="apple-touch-icon" href="images/icon.png">
@@ -52,7 +53,7 @@ img, video { display: block; height: auto; max-width: 100%; }
 header, .intro, .tiles, .rows, footer { padding-inline: var(--side); }
 /* Like the toolbar of a Mac app: a group of glass buttons, and the page fades out under it instead of a solid bar. */
 header { align-items: center; display: flex; height: 68px; justify-content: space-between; position: sticky; top: 0; z-index: 1; }
-header::before { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); background: linear-gradient(rgb(255 255 255 / .95), rgb(255 255 255 / .6) 60%, rgb(255 255 255 / 0)); content: ""; inset: 0 0 -12px; -webkit-mask: linear-gradient(#000 55%, transparent); mask: linear-gradient(#000 55%, transparent); position: absolute; z-index: -1; }
+header::before { background: linear-gradient(rgb(255 255 255 / .97) 30%, rgb(255 255 255 / .75) 65%, rgb(255 255 255 / 0)); content: ""; inset: 0 0 -16px; position: absolute; z-index: -1; }
 header a { color: var(--ink); text-decoration: none; }
 .name { align-items: center; display: flex; font-size: 1.1875rem; font-weight: 600; gap: 9px; }
 nav { -webkit-backdrop-filter: blur(20px) saturate(1.8); backdrop-filter: blur(20px) saturate(1.8); background: rgb(255 255 255 / .55); border-radius: 980px; box-shadow: 0 0 0 .5px rgb(0 0 0 / .12), 0 4px 18px rgb(0 0 0 / .1), inset 0 1px 1px rgb(255 255 255 / .9); display: flex; font-size: .875rem; padding: 4px; }
@@ -60,7 +61,8 @@ nav a { border-radius: 980px; padding: 6px 14px; }
 nav a:hover { background: rgb(0 0 0 / .06); }
 nav a:active { background: rgb(0 0 0 / .1); }
 
-.intro { padding-block: 44px 20px; }
+/* Safari marks selected text across its whole box. As grid items, the boxes are only as wide as the text. */
+.intro { display: grid; justify-items: start; padding-block: 44px 20px; }
 h1 { font-size: clamp(2.5rem, 5.8vw, 4.5rem); letter-spacing: -.015em; line-height: 1.05; max-width: 10em; }
 .lead { color: var(--quiet); font-size: 1.3125rem; line-height: 1.38; margin-top: 20px; max-width: 28em; }
 .start { align-items: center; color: var(--quiet); display: flex; flex-wrap: wrap; font-size: .9375rem; gap: 12px 18px; margin: 28px 0 56px; }
@@ -92,12 +94,12 @@ h1 { font-size: clamp(2.5rem, 5.8vw, 4.5rem); letter-spacing: -.015em; line-heig
 .rows ol { padding-left: 1.3em; }
 .rows li + li { margin-top: .5em; }
 
-footer { background: var(--tile); color: var(--quiet); font-size: .8125rem; padding-block: 24px 40px; }
+footer { position: relative; background: var(--tile); color: var(--quiet); font-size: .8125rem; padding-block: 24px 40px; }
 footer a { color: var(--ink); display: inline-block; margin: 0 24px 12px 0; }
 
 /* The note you can try out, with the sizes of a real one. Its buttons and circles are pictures of the app.
    It is only there when scripts run and the window is wide enough. */
-.note { background: var(--paper, #fff59e); border-radius: 16px; box-shadow: inset 0 .5px rgb(255 255 255 / .55), inset 0 1px rgb(255 255 255 / .25), 0 0 0 .5px rgb(0 0 0 / .22), 0 18px 40px rgb(0 0 0 / .26); color: #000; font-size: 20px; line-height: 23.5px; padding: 0 12px 20px 14px; position: fixed; right: max(24px, var(--side) - 196px); top: 84px; width: 292px; z-index: 2; }
+.note { background: var(--paper, #fff59e); border-radius: 16px; box-shadow: inset 0 .5px rgb(255 255 255 / .55), inset 0 1px rgb(255 255 255 / .25), 0 0 0 .5px rgb(0 0 0 / .22), 0 18px 40px rgb(0 0 0 / .26); color: #000; font-size: 20px; line-height: 23.5px; padding: 0 12px 20px 14px; position: fixed; right: max(24px, var(--side) - 196px); top: 84px; width: 292px; will-change: transform; z-index: 2; }
 .note.loose { position: absolute; }
 .note strong { display: block; font-weight: 700; margin-top: 4px; }
 .bar { align-items: center; cursor: grab; display: flex; gap: 9px; height: 32px; margin: 0 -12px 0 -14px; padding: 0 8px 0 9px; touch-action: none; user-select: none; }
@@ -379,19 +381,41 @@ note.hidden = false;
 document.querySelector(".button").addEventListener("click", () => { location.hash = "installing"; });
 
 // A film plays while it is on screen. Its button stops it, and people who asked for less motion start it themselves.
-const icon = path => `<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="${path}"/></svg>`;
+// Symbols from Phosphor Icons (MIT License, phosphoricons.com), in the proportions of Mac apps.
+const symbols = {
+  Play: "M96.8 50a7.2 6.6 0 0 1 -3.5 5.7L27.8 92.7a7.3 6.7 0 0 1 -7.4 .1A7.2 6.7 0 0 1 16.8 87V13a7.2 6.7 0 0 1 3.7 -5.8 7.3 6.7 0 0 1 7.4 .1L93.3 44.3A7.2 6.6 0 0 1 96.8 50z",
+  Pause: "M80.2 16.2V83.8a5.5 6.8 0 0 1 -5.5 6.8H61a5.5 6.8 0 0 1 -5.5 -6.8V16.2a5.5 6.8 0 0 1 5.5 -6.8h13.8A5.5 6.8 0 0 1 80.2 16.2zM39 9.5H25.2A5.5 6.8 0 0 0 19.8 16.2V83.8a5.5 6.8 0 0 0 5.5 6.8H39a5.5 6.8 0 0 0 5.5 -6.8V16.2A5.5 6.8 0 0 0 39 9.5z",
+};
+// Films only start once the page rests, so that they don't disturb the scrolling.
+const visible = new Set();
+let rest;
+const settle = () => {
+  clearTimeout(rest);
+  rest = setTimeout(() => visible.forEach(film => film.play().catch(() => {})), 150);
+};
 const onScreen = new IntersectionObserver(entries => {
-  for (const { target: film, isIntersecting } of entries) isIntersecting ? film.play().catch(() => {}) : film.pause();
+  for (const { target: film, isIntersecting } of entries) {
+    if (isIntersecting) visible.add(film);
+    else {
+      visible.delete(film);
+      film.pause();
+    }
+  }
+  settle();
 }, { threshold: .3 });
+addEventListener("scroll", settle, { passive: true });
+
 for (const film of document.querySelectorAll("video")) {
   const button = document.createElement("button");
   button.className = "stop";
   const show = () => {
-    button.innerHTML = icon(film.paused ? "M4.5 2.5v11l9-5.5z" : "M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z");
-    button.ariaLabel = film.paused ? "Play" : "Pause";
+    const name = film.paused ? "Play" : "Pause";
+    button.innerHTML = `<svg viewBox="0 0 100 100" width="16" height="16" aria-hidden="true"><path d="${symbols[name]}"/></svg>`;
+    button.ariaLabel = name;
   };
   button.addEventListener("click", () => {
     onScreen.unobserve(film);
+    visible.delete(film);
     film.paused ? film.play() : film.pause();
   });
   film.addEventListener("play", show);

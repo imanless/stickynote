@@ -27,6 +27,9 @@ and publishes a GitHub release whose notes are the changelog entry. The release 
 is also what offers it to existing users. The workflow fails without publishing anything if the
 changelog has no entry for the version or the update signature doesn't match the app.
 
+The release also has a copy named `StickyNote.dmg`. Its name never changes, so the web page can
+always link to the newest version.
+
 To try it locally first: `VERSION=1.2.0 make appcast`. This uses the signing key in your
 keychain.
 

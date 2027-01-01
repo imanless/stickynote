@@ -21,6 +21,7 @@ Tests/
   StickyNoteTests/       Rich text and checklist tests, run against real text views
 Support/                 Info.plist and app icon
 scripts/                 Build, packaging and release helpers
+docs/                    These guides, pictures, and the web page (index.html) on GitHub Pages
 ```
 
 ## How the pieces fit

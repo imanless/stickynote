@@ -133,7 +133,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # The web page links to this copy, because its name is the same in every release.
+          cp "build/StickyNote-$VERSION.dmg" build/StickyNote.dmg
           gh release create "$GITHUB_REF_NAME" \
+            build/StickyNote.dmg \
             "build/StickyNote-$VERSION.dmg" \
             "build/StickyNote-$VERSION.dmg.sha256" \
             build/appcast.xml \

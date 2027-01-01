@@ -2,7 +2,7 @@
 
 Sticky notes for macOS that can stay on top of other windows.
 
-![Four sticky notes floating above a document on a Mac](docs/images/stickynote.png)
+![Four sticky notes around a cake recipe on a Mac](docs/images/stickynote.png)
 
 [Download the latest version](https://github.com/imanless/stickynote/releases/latest). It's free and
 needs macOS 14 or later. See [Installing](#installing) for how to open it the first time.
